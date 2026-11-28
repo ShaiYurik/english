@@ -534,7 +534,7 @@ let WORLD=LS.get('world:'+(CHILD||'yuvik'),'en');
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='80';
+const APP_VERSION='81';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -1008,7 +1008,7 @@ function subjTrk(all){const byC=(a,b)=>String(a.created||'').localeCompare(Strin
   // כל האיים של המקצוע פתוחים יחד (כל אי במסלול משלו); המבחן בסוף
   [...rest,...ex].forEach((i,k)=>{const g=i.subject,isEx=i.source==='מבחן';const [ic,flag]=isEx?['📝','#f2a93b']:(SUBJ_IC[g]||['📘','#e8c46a']);_trk.push({k:'subj'+k,t:isEx?'מבחן '+g.replace(/"/g,'״'):g.replace(/"/g,'״'),ic,flag,none:'',active:i,replay:isDone(i),done:[],started:[],queue:[]})})}
 /* ---- שי־לי: מסלול לכל מקצוע לפי הנושא שהועלה, ועד שני ריקודים פתוחים בכל מקצוע ---- */
-const SUBJ_IC={'אנגלית':['🇬🇧','#ff6fb5'],'עברית':['📝','#b98cff'],'חשבון':['🔢','#ffcf4a'],'מתמטיקה':['🔢','#ffcf4a'],'מדעים':['🔬','#4fd1c5'],'היסטוריה':['🏛️','#f2a93b'],'תנ"ך':['📜','#e8c46a'],'גאוגרפיה':['🌍','#5ab0ff'],'מולדת':['🗺️','#5ab0ff'],'ערבית':['🌙','#ff8a65'],'ספרות':['📚','#ff9fd0'],'אזרחות':['⚖️','#7fb7ff']};
+const SUBJ_IC={'אנגלית':['🇬🇧','#ff6fb5'],'עברית':['📝','#b98cff'],'חשבון':['🔢','#ffcf4a'],'מתמטיקה':['🔢','#ffcf4a'],'מדעים':['🔬','#4fd1c5'],'פיזיקה':['⚛️','#7c9cff'],'היסטוריה':['🏛️','#f2a93b'],'תנ"ך':['📜','#e8c46a'],'גאוגרפיה':['🌍','#5ab0ff'],'מולדת':['🗺️','#5ab0ff'],'ערבית':['🌙','#ff8a65'],'ספרות':['📚','#ff9fd0'],'אזרחות':['⚖️','#7fb7ff']};
 const SUBJ_LIST=['אנגלית','עברית','חשבון','מדעים','היסטוריה','תנ"ך','גאוגרפיה','ספרות'];
 const isSubjL=i=>i.kind==='lesson'&&!!i.subject&&!/אנגלית|english|עברית/i.test(i.subject);
 const subjOf=i=>i.subject||(i.lang==='he'?'עברית':'אנגלית');
