@@ -558,7 +558,7 @@ let WORLD=LS.get('world:'+(CHILD||'yuvik'),'en');
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='82';
+const APP_VERSION='83';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -972,7 +972,7 @@ function allIslands(){
   const list=book.length?book:legacy?ISLANDS.map(i=>({...i,kind:'base'})):[];
   if(S.classWords.length>=4)list.push({id:'cove',kind:'class',name:'מפרץ המטמון',en:'Treasure Cove',topic:'מילים מהכיתה',words:S.classWords.map(w=>({en:w.en,he:w.he,ex:w.ex||''}))});
   dailyIslands().forEach(x=>list.push(x));
-  (S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'אי חדש',en:l.en||'',topic:l.topic||(l.source==='זום'?'משיעור הזום':'מחומר שצילמת'),words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'||(l.subject&&!/אנגלית|english/i.test(l.subject))?'he':undefined,subject:l.subject||'',terms:l.terms&&typeof l.terms==='object'?l.terms:{},mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],zoomId:l.zoomId||'',zoomDate:l.zoomDate||'',howto:typeof l.howto==='string'?l.howto:'',howtoTitle:l.howtoTitle||'',order:+l.order||0,simple:!!l.simple,write:!!l.write,exam:l.exam&&typeof l.exam==='object'?l.exam:null,created:l.created||''})});
+  (S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'אי חדש',en:l.en||'',topic:l.topic||(l.source==='זום'?'משיעור הזום':'מחומר שצילמת'),words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'||(l.subject&&!/אנגלית|english/i.test(l.subject))?'he':undefined,subject:l.subject||'',terms:l.terms&&typeof l.terms==='object'?l.terms:{},mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],zoomId:l.zoomId||'',zoomDate:l.zoomDate||'',howto:typeof l.howto==='string'?l.howto:'',howtoTitle:l.howtoTitle||'',order:+l.order||0,simple:!!l.simple,write:!!l.write,examOnly:!!l.examOnly,exam:l.exam&&typeof l.exam==='object'?l.exam:null,created:l.created||''})});
   if(WORLD==='subj')return list.filter(isSubjL);
   if(!SHL())return list.filter(i=>!isSubjL(i));
   return list;
@@ -1080,10 +1080,10 @@ function stationsOf(i){
   const pct=k=>b[k]!=null?b[k]+'%':'';
   if(i.text)st.push(i.lang==='he'?{k:'story',ic:I.book,t:'📖 הסיכום · הקראה',d:i.text.title+' · מקריאים לך ועוקבים אחרי המילה',m:b.story?'נקרא':''}:{k:'story',ic:I.book,t:'קוראים יחד',d:i.text.title+' · הקראה עם מילים מודגשות',m:b.story?'נקרא':''});
   if(i.text&&i.lang!=='he')st.push({k:'readtext',ic:I.mic2,t:'קוראת עם המורה 🧑‍🏫',d:readSR()?'את קוראת, המורה מסמן ועוזר לתקן':'עובד בטלפון עם כרום (אנדרואיד)',m:pct('readtext'),scored:readSR()?1:0});
-  if(w.length)st.push({k:'learn',ic:I.cards,t:'כרטיסיות מילים',d:`${w.length} מילים עם הקראה`,m:b.learn?'נלמד':''});
-  if(w.filter(x=>spellable(x.en)).length>=3)st.push({k:'spell',ic:I.spell,t:'בונים מילה',d:'שומעים ובונים את המילה מאותיות',m:pct('spell'),scored:1});
+  if(w.length&&!i.examOnly)st.push({k:'learn',ic:I.cards,t:'כרטיסיות מילים',d:`${w.length} מילים עם הקראה`,m:b.learn?'נלמד':''});
+  if(!i.examOnly&&w.filter(x=>spellable(x.en)).length>=3)st.push({k:'spell',ic:I.spell,t:'בונים מילה',d:'שומעים ובונים את המילה מאותיות',m:pct('spell'),scored:1});
   if(i.write&&w.length)st.push({k:'write',ic:I.spell,t:'✍️ כותבים באצבע',d:'שומעים, רואים תרגום וכותבים באנגלית',m:pct('write'),scored:1});
-  if(w.length>=4)st.push({k:'quiz',ic:I.quiz,t:'משחק מילים',d:'תרגום והאזנה',m:pct('quiz'),scored:1});
+  if(!i.examOnly&&w.length>=4)st.push({k:'quiz',ic:I.quiz,t:'משחק מילים',d:'תרגום והאזנה',m:pct('quiz'),scored:1});
   (i.games||[]).forEach((g,n)=>{if(g.kind==='pairs'&&YUV())return;const rs=((S.progress.rounds||{})[i.id]||{})[n];st.push({k:'g'+n,ic:GAME_IC[g.kind]||I.quiz,t:g.title||'תרגיל',d:g.desc||GAME_DESC[g.kind]||'',m:rs&&rs.fresh?'🔄 סבב חדש':pct('g'+n),scored:1})});
 
   if(i.lang!=='he'&&!i.simple&&readItems(i).length)st.push({k:'readaloud',ic:I.mouth,t:'קוראת בקול',d:readSR()?'הטלפון מקשיב ומסמן כל מילה':'קוראים ומשווים להקראה',m:pct('readaloud'),scored:1});
@@ -1270,7 +1270,7 @@ function viewMap(){
       ${nodes}
     </svg></section>
     ${archive}
-    <p class="maphint">${T.some(t=>t.active||t.done.length)?SHL()?'לכל מקצוע יש מסלול משלו, ואפשר לרקוד כמה ריקודים במקביל. ריקוד שמסיימים ב־85% ומעלה נותן בגד חדש 💃':(classSlots()>1?'אפשר לשחק בשני מגרשים במקביל. כשמנצחים באחד':'בכל מסלול יש אי אחד פעיל. כשכובשים אותו')+' (70% ברוב התחנות) נפתח הבא בתור.'
+    <p class="maphint">${T.some(t=>t.active||t.done.length)?THEME()==='city'?'כל משימה שמסיימים (70% ומעלה ברוב הכרטיסים) פותחת את המשימה הבאה. בסוף מחכה מבחן 🏁':SHL()?'לכל מקצוע יש מסלול משלו, ואפשר לרקוד כמה ריקודים במקביל. ריקוד שמסיימים ב־85% ומעלה נותן בגד חדש 💃':(classSlots()>1?'אפשר לשחק בשני מגרשים במקביל. כשמנצחים באחד':'בכל מסלול יש אי אחד פעיל. כשכובשים אותו')+' (70% ברוב התחנות) נפתח הבא בתור.'
       :THEME()==='city'?'עוד אין משימות. ברגע שיעלה חומר חדש, המשימה הראשונה תופיע כאן 🚗':(SHL()?(S.pendingPhotos?'הריקוד הראשון שלך בהכנה ⏳ כשהוא מוכן הוא יופיע כאן 💃':'עוד אין ריקודים. כשתצלמי חומר בלשונית "צילום" (בכל מקצוע), הריקוד הראשון שלך יופיע כאן 💃'):'עוד אין איים. כשאבא יעלה חומר מהכיתה, האי הראשון יופיע כאן.')}</p>`;
 }
 function trackLabel(i){if((SHL()||isSubjL(i))&&i.kind!=='daily'){const g=subjOf(i);return ((SUBJ_IC[g]||['🎶'])[0])+' '+g}const t=TRACKS.find(x=>x.k===trackOf(i))||MATH_TRACKS.find(x=>x.k===trackOf(i))||(trackOf(i)==='daily'?{ic:'📖',t:'סיפור יומי'}:trackOf(i)==='ymx'?{ic:'🔢',t:'מספרים מכוונים'}:null);return t?t.ic+' '+t.t:''}
@@ -1318,6 +1318,9 @@ function viewMapLegacy(){
     <p class="maphint">איי המילים נפתחים לפי הסדר: 70% בחצי מהתחנות פותחים את הבא. האנסינים פתוחים תמיד.</p>`;
 }
 
+function nextHintHTML(i,st){const sc=st.filter(s=>s.scored);if(!sc.length)return '';const b=S.progress.best[i.id]||{};const need=Math.ceil(sc.length/2);const got=sc.filter(s=>(b[s.k]||0)>=70).length;
+  if(isDone(i))return `<section class="card" style="border:2px solid #1fae6b"><b>✅ ${i.exam?'עברת את המבחן!':'המשימה הושלמה! המשימה הבאה כבר פתוחה במפה 🚗'}</b><p class="sub" style="margin:4px 0 0">אפשר להמשיך לשפר את הציון בכל כרטיס.</p></section>`;
+  return `<section class="card" style="border:2px dashed #ffd23f"><b>🔓 ${i.exam?'המבחן הסופי':'איך פותחים את המשימה הבאה?'}</b><p style="margin:6px 0 0">${i.exam?'עושים את כל החלקים, וכל חלק מוסיף נקודות לציון. אפשר לחזור על חלק ולשפר.':`צריך <b>70% ומעלה</b> ב־<b>${need}</b> מתוך ${sc.length} הכרטיסים עם הציון. עד עכשיו: <b>${got}/${need}</b> ${'✅'.repeat(got)}`}</p></section>`}
 function viewIsland(id){
   const i=islandById(id);if(!i){S.screen={name:'map'};return viewMap()}
   const st=stationsOf(i);const anyScore=st.some(x=>x.scored&&(S.progress.best[id]||{})[x.k]!=null);
@@ -1326,8 +1329,9 @@ function viewIsland(id){
   ${i.kind==='lesson'&&i.source==='זום'?`<span class="zbadge">💻 מהשיעור בזום${i.zoomDate?' · '+dayName(i.zoomDate)+' '+fmtDate(i.zoomDate):''}${zl&&zl.teacher?' · עם '+esc(zl.teacher):''}</span>`:i.kind!=='base'?`<span class="zbadge" style="background:${trackOf(i)==='unseen'?'#ffe1da;color:#9a2f1c':'#d8f3e8;color:#1d6b4f'}">${trackLabel(i)}${i.kind==='lesson'&&i.created?' · '+fmtDate(String(i.created).slice(0,10)):''}</span>`:''}
   <div class="ihead">${i.en?`<span class="eyebrow en">${esc(i.en)}</span>`:''}<h2>${esc(i.name)}</h2><p>${esc(i.topic)}</p></div>
   ${i.exam?examCardHTML(i):''}
+  ${THEME()==='city'?nextHintHTML(i,st):''}
   ${i.howto?`<section class="card howto"><h2>${i.howtoTitle||'איך עושים את זה?'}</h2>${i.howto}</section>`:''}
-  ${anyScore?`<section class="card rep-card"><h2>${THEME()==='tennis'?'דוח המאמן':THEME()==='shop'?'דוח הסטייליסטית':THEME()==='dance'?'דוח המאמנת':'דוח קפטן'} · היום</h2>${islandReportHTML(i)}</section>`:''}
+  ${anyScore?`<section class="card rep-card"><h2>${THEME()==='tennis'?'דוח המאמן':THEME()==='shop'?'דוח הסטייליסטית':THEME()==='dance'?'דוח המאמנת':THEME()==='city'?'דוח הבוס':'דוח קפטן'} · היום</h2>${islandReportHTML(i)}</section>`:''}
   <div class="stations">${st.map(s=>`<button class="station" data-act="station" data-k="${s.k}" data-id="${esc(id)}"><span class="ic">${s.ic}</span><span class="tx"><b>${s.t}</b><span>${esc(s.d)}</span></span><span class="mark">${s.m}</span></button>`).join('')}</div>`;
 }
 
@@ -1538,7 +1542,7 @@ function fbBox(sc,i,q,kind){if(!sc.answered)return '<div class="fb"></div>';
     ${st==='n'||st==='y2'?`<div class="fbalt"><div class="fbh">🔄 הסבר אחר:</div>${altExplain(i,q,kind)}</div>`:''}
     <div class="fbq">${!st?`<span>הבנת את ההסבר?</span><button class="btn small fbyes" data-act="fbYes">👍 הבנתי</button><button class="btn ghost small" data-act="fbNo">🤔 לא הבנתי</button>`:st==='n'?`<button class="btn small fbyes" data-act="fbYes">👍 עכשיו הבנתי</button><button class="btn ghost small" data-act="fbSay">🔊 הקראה</button>`:'<span class="fbok">מעולה! ממשיכים 💪</span>'}</div></div>`}
 // מבחן חוזר: ציון לפי הנקודות של כל חלק (g.pts) והתוצאה הכי טובה בכל כרטיסייה
-function examScore(i){const b=S.progress.best[i.id]||{};let tot=0,got=0,done=0;(i.games||[]).forEach((g,n)=>{const p=+g.pts||0;if(!p)return;tot+=p;const v=b['g'+n];if(v!=null){done++;got+=p*v/100}});return {got:Math.round(got),tot,done,parts:(i.games||[]).filter(g=>+g.pts).length}}
+function examScore(i){const b=S.progress.best[i.id]||{};let tot=0,got=0,done=0;(i.games||[]).forEach((g,n)=>{const p=+g.pts||0;if(!p)return;tot+=p;const v=b['g'+n];if(v!=null){done++;got+=p*v/100}});const wp=i.write&&i.exam&&+i.exam.writePts||0;if(wp){tot+=wp;if(b.write!=null){done++;got+=wp*b.write/100}}return {got:Math.round(got),tot,done,parts:(i.games||[]).filter(g=>+g.pts).length+(wp?1:0)}}
 function examCardHTML(i){const e=examScore(i),o=i.exam.orig;const all=e.done===e.parts;
   return `<section class="card examc"><div class="exrow"><div class="exbig ${all&&e.got>=o?'up':''}"><small>${all?'הציון שלך עכשיו':'הציון עד עכשיו'}</small><b>${e.got}</b><small>מתוך ${e.tot}</small></div>${o!=null?`<div class="exold"><small>במבחן בכיתה</small><b>${o}</b></div>`:''}</div>
   <p class="sub">${all&&o==null?`🎉 סיימת את כל המבחן! הציון שלך: ${e.got}`:all?(e.got>o?`🎉 עלית ב־${e.got-o} נקודות לעומת המבחן!`:'אפשר לנסות שוב כל חלק ולשפר את הציון.'):`ענית על ${e.done} מתוך ${e.parts} חלקים. כל חלק שתסיימי מוסיף לציון.`}</p></section>`}
@@ -3190,6 +3194,7 @@ function boatModalHTML(){const m=S.boatModal;if(!m)return '';
   if(m.kind==='intro'&&THEME()==='city')return `<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox"><div class="bpop">${citySVG(0,200)}</div><h3>${kidName()} מגיע לעיר</h3>
     <p>${kidName()} ירד מהאוטובוס בעיר הגדולה, עם סקייטבורד אחד ותרמיל. השמש שוקעת, השלטים נדלקים, והעיר מחכה.</p>
     <p>ליד הרמזור חיכה לו <b class="en">Big Boss Words</b>, הבוס של העיר. "יש לי בשבילך משימות," הוא אמר. "על כל <b>10 דקות</b> של תרגול תקבל שדרוג וכסף: ציוד חדש, ואחרי 4 פריטים רכב חדש ו־Respect. ומה שהרווחת נשאר שלך לתמיד."</p>
+    <p>במפה של העיר מחכות לך <b>משימות של מילים</b>. כל משימה שתסיים (70% ומעלה ברוב הכרטיסים) פותחת את המשימה הבאה, ובסוף מחכה <b>מבחן</b> 🏁</p>
     <p>20 רכבים מחכים במוסך, מסקייטבורד ועד <b>חללית</b>. מוכן לצאת למשימה?</p>
     <div class="btns"><button class="btn brass" data-act="bmClose">יאללה, יוצאים! 🚗</button><button class="btn ghost" data-act="fleet">לראות את המוסך</button></div></div></div>`;
   if(m.kind==='intro')return `<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox"><div class="bpop">${boatSVG(0,200)}</div><h3>${kidName()} והרפסודה הקטנה</h3>
