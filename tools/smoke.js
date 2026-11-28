@@ -8,10 +8,11 @@ const prof = {
   yuvik: { child: 'yuvik', name: 'יוביק', grade: 'ז׳', features: { zoom: true, cal: true, camera: true, readtext: true }, world: 'en', worlds: [{ id: 'en', label: 'אנגלית' }, { id: 'ar', label: 'ערבית' }] },
   gil: { child: 'gil', name: 'גיל', grade: 'ה׳', features: { zoom: false, cal: true, camera: true, readtext: true }, world: 'en', worlds: [{ id: 'en', label: 'אנגלית' }] },
   ariel: { child: 'ariel', name: 'אריאל', grade: 'ט׳', features: { zoom: false, cal: true, camera: true, readtext: true }, world: 'en', worlds: [{ id: 'en', label: 'אנגלית' }] },
-  shaili: { child: 'shaili', name: 'שי־לי', grade: '', features: { zoom: false, cal: true, camera: true, readtext: true }, world: 'en', worlds: [{ id: 'en', label: 'אנגלית' }] }
+  shaili: { child: 'shaili', name: 'שי־לי', grade: '', features: { zoom: false, cal: true, camera: true, readtext: true }, world: 'en', worlds: [{ id: 'en', label: 'אנגלית' }] },
+  yonatan: { child: 'yonatan', name: 'יונתן', grade: '', features: { zoom: false, cal: true, camera: true, readtext: false }, world: 'en', worlds: [{ id: 'en', label: 'אנגלית' }] }
 };
 // what each girl must have. Update this list when a world is added or removed on purpose.
-const EXPECT = { yuvik: ['en', 'ar', 'math'], gil: ['en', 'math'], ariel: ['en'], shaili: ['en'] };
+const EXPECT = { yuvik: ['en', 'ar', 'math'], gil: ['en', 'math'], ariel: ['en'], shaili: ['en'], yonatan: ['en'] };
 (async () => {
   const b = await chromium.launch(); let fail = 0;
   const status = await (await fetch(BASE + 'status.json?t=' + Date.now())).json().catch(() => null);

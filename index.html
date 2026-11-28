@@ -45,6 +45,30 @@
   --brass:#f2b94a; --brass2:#ffd98c; --signal:#e0395f; --kelp:#2f9468; --kelp2:#dcf3e8; --redsoft:#fcdde4;
   --foam:#fff4f8; --muted:#e9bfd3;
 }
+:root[data-theme="city"]{
+  --abyss:#0d0b14; --sea:#2b1d47; --sea2:#3d2866; --swell:#ff4fa3;
+  --chart:#fbf8f2; --chart2:#efe8dc; --ink:#17131f; --ink2:#514866;
+  --brass:#ffd23f; --brass2:#ffe98a; --signal:#ff3b6b; --kelp:#1fae6b; --kelp2:#d8f5e6; --redsoft:#ffe0e6;
+  --foam:#f7f3ff; --muted:#c3b2de;
+}
+:root[data-theme="city"] body{background-image:linear-gradient(180deg,#ff8a5c 0%,#d63d8f 16%,#4a2470 40%,#160f26 68%,#0d0b14 100%)}
+:root[data-theme="city"] .ihead h2,:root[data-theme="city"] .brand h1,:root[data-theme="city"] .conquer h2{font-family:"Arial Black","Assistant",sans-serif;font-style:italic;letter-spacing:.3px;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+:root[data-theme="city"] .conquer h2{color:#ffd23f;font-size:30px}
+.mpass{display:grid;justify-items:center;gap:2px;padding:14px 10px;border-radius:14px;background:linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,.55));border:2px solid #ffd23f;animation:mpop .6s cubic-bezier(.2,1.6,.4,1) both}
+.mpass b{font-family:"Arial Black",Impact,sans-serif;font-style:italic;font-size:32px;color:#ffd23f;letter-spacing:1px;text-shadow:3px 3px 0 #000;direction:ltr}
+.mpass span{font-weight:900;color:#fff;direction:ltr}.mpass em{font-style:normal;font-weight:900;color:#5cff9d;font-size:22px;direction:ltr;text-shadow:2px 2px 0 #000}
+.mpass.fail{border-color:#ff3b6b}.mpass.fail b{color:#ff3b6b}
+@keyframes mpop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.cash{font-weight:900;color:#5cff9d;direction:ltr;display:inline-block;text-shadow:1px 1px 0 #000}
+.wr{display:grid;gap:10px}.wrq{display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:800;color:var(--ink)}
+.wrpad{position:relative;background:#fffef8;border-radius:14px;border:2px solid var(--ink2);touch-action:none;overflow:hidden}
+.wrpad canvas{display:block;width:100%;height:190px;touch-action:none}
+.wrpad .base{position:absolute;left:12px;right:12px;top:128px;border-top:2px dashed #c9bfd9;pointer-events:none}
+.wrpad .ph{position:absolute;inset:0;display:grid;place-items:center;color:#b8adc9;font-weight:700;pointer-events:none}
+.wrhint{direction:ltr;text-align:center;letter-spacing:7px;white-space:pre;font-size:22px;color:var(--ink2);font-family:var(--f-en)}
+.wrres{font-size:30px;direction:ltr;text-align:center;font-family:var(--f-en);letter-spacing:2px}
+.wrres .ok{color:#1fae6b}.wrres .bad{color:#e0395f;text-decoration:underline}
+.wrkb{direction:ltr;font:inherit;font-size:24px;padding:10px;border-radius:12px;border:2px solid var(--ink2);width:100%;text-align:center}
 :root[data-theme="dance"]{
   --abyss:#160d2e; --sea:#5b2a9e; --sea2:#7a3cc4; --swell:#b07ae8;
   --chart:#fbf6ff; --chart2:#efe3ff; --ink:#1f1238; --ink2:#5e4b7c;
@@ -534,14 +558,14 @@ let WORLD=LS.get('world:'+(CHILD||'yuvik'),'en');
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='81';
+const APP_VERSION='82';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   UPD.updating=!!j.updating;UPD.msg=j.msg||'';UPD.ver=j.version||null;UPD.pendingReload=!!(UPD.ver&&String(UPD.ver)!==APP_VERSION&&!UPD.updating&&LS.get('reloadedFor','')!==String(UPD.ver));showUpd();maybeReload()}catch(e){}}
 function showUpd(){let el=document.getElementById('updBanner');if(!el){el=document.createElement('div');el.id='updBanner';el.className='updbanner';document.body.appendChild(el)}
   el.hidden=!(UPD.updating||UPD.pendingReload);el.innerHTML=UPD.updating?`⏳ האפליקציה מתעדכנת עכשיו. אפשר להמשיך בעוד דקה-שתיים, ומה שעשית נשמר.${UPD.msg?`<small>${esc(UPD.msg)}</small>`:''}`:UPD.pendingReload?'✨ יש גרסה חדשה. היא תיטען כשתסיימי את התרגיל.':''}
-function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','spell','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
+function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
 setInterval(()=>{if(document.visibilityState==='visible')checkStatus()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkStatus()});
 /* ---- תזכורות בטלפון (Web Push) ---- */
@@ -722,29 +746,37 @@ const SR_LANG=()=>LANG()==='ar'?'ar-SA':'en-US';
 const LETTER_RE=()=>HEI()?/[^\u0590-\u05FF0-9'"-]/g:LANG()==='ar'?/[^\u0621-\u064A\u0660-\u0669]/g:/[^A-Za-z0-9'-]/g;
 const plainW=w=>LANG()==='ar'?String(w).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[^\u0621-\u064A]/g,''):String(w).toLowerCase();
 const spellable=w=>LANG()==='ar'?(()=>{const p=plainW(w);return p.length>=2&&p.length<=8&&!/\s/.test(String(w).trim())})():/^[a-z]{3,10}$/i.test(w);
-const THEME=()=>WORLD==='ar'?'desert':S.profile&&S.profile.child==='gil'?'tennis':S.profile&&S.profile.child==='ariel'?'shop':S.profile&&S.profile.child==='shaili'?'dance':'sea';
-const WORDS={sea:{day:'המסע היומי',done:'הגעת לנמל היום. ',goal:'הספינה מגיעה לנמל אחרי {G} משימות. ',newT:'אי חדש מחכה לך!',go:'להפליג ⛵',late:'יאללה ⛵',arch:'🏆 איים שכבשת',back:'חזרה למפה',win:'כבשת את האי!',full:'האי הושלם במלואו!',flags:'🏝️⚓🏝️',tab:'מפה',loading:'מכינים את הספינה…',waits:'מחכה לך',isl:'האי'},
+const THEME=()=>WORLD==='ar'?'desert':S.profile&&S.profile.child==='yonatan'?'city':S.profile&&S.profile.child==='gil'?'tennis':S.profile&&S.profile.child==='ariel'?'shop':S.profile&&S.profile.child==='shaili'?'dance':'sea';
+const GENDER_PH=[['את בעננים','אתה בעננים'],['את קוראת','אתה קורא'],['ברוכה הבאה','ברוך הבא'],['כשתסיימי','כשתסיים']];
+const GENDER_W={'קוראת':'קורא','נסי':'נסה','ונסי':'ונסה','לחצי':'לחץ','בחרי':'בחר','מוכנה':'מוכן','אלופה':'אלוף','חשבי':'חשוב','וחשבי':'וחשוב','בואי':'בוא','מצאי':'מצא','צלמי':'צלם','כשתצלמי':'כשתצלם','קראי':'קרא','שמעי':'שמע','ותשמעי':'ותשמע','הקשיבי':'הקשב','כתבי':'כתוב','השלימי':'השלם','דלגי':'דלג','בטוחה':'בטוח','תותחית':'תותח','שתסיימי':'שתסיים','תסגרי':'תסגור','תעברי':'תעבור','תפתחי':'תפתח','תפספסי':'תפספס','שתתרגלי':'שתתרגל','ותקבלי':'ותקבל','שתכבשי':'שתכבוש','הפכי':'הפוך','ושימי':'ושים','השמיטי':'השמט','מסיימת':'מסיים','יכולה':'יכול','מנצחת':'מנצח','קפטנית':'קפטן','גיבורה':'גיבור','תתרגלי':'תתרגל','תצלמי':'תצלם','תלחצי':'תלחץ','תבחרי':'תבחר','תקראי':'תקרא','תכתבי':'תכתוב','תנסי':'תנסה','חזרי':'חזור','שאת':'שאתה'};
+const GENDER_RE=new RegExp('(^|[^\u05d0-\u05ea])([ושכה]?)('+Object.keys(GENDER_W).map(w=>w.replace(/[?]/g,'\\?')).join('|')+')(?![\u05d0-\u05ea])','g');
+function genderText(t){if(!t||!/[\u05d0-\u05ea]/.test(t))return t;let o=t;GENDER_PH.forEach(([a,b])=>{if(o.includes(a))o=o.split(a).join(b)});return o.replace(GENDER_RE,(m,pre,pf,w)=>pre+pf+GENDER_W[w])}
+function genderFix(root){try{if(!MALE()||!root)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){const p=n.parentNode;if(p&&(p.closest('.en')||p.tagName==='SCRIPT'||p.tagName==='STYLE'))continue;const v=n.nodeValue,g=genderText(v);if(g!==v)n.nodeValue=g}}catch(e){}}
+try{new MutationObserver(ms=>{if(!MALE())return;ms.forEach(m=>{if(m.type==='characterData')genderFix(m.target.parentNode);else m.addedNodes.forEach(x=>genderFix(x.nodeType===3?x.parentNode:x))})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+const MALE=()=>((S.profile&&S.profile.child)||CHILD)==='yonatan'||!!(S.profile&&S.profile.gender==='m');
+const WORDS={city:{day:'המשימות של היום',done:'סיימת את כל המשימות היום! ',goal:'היום נגמר אחרי {G} משימות. ',newT:'משימה חדשה בעיר!',go:'יוצאים לדרך 🚗',late:'יאללה 🚗',arch:'🏆 משימות שסיימת',back:'חזרה לעיר',win:'MISSION PASSED!',full:'MISSION PASSED · RESPECT +',flags:'🌴🚗🌴',tab:'עיר',loading:'מתניעים את האוטו…',waits:'מחכה לך',isl:'המשימה'},
+  sea:{day:'המסע היומי',done:'הגעת לנמל היום. ',goal:'הספינה מגיעה לנמל אחרי {G} משימות. ',newT:'אי חדש מחכה לך!',go:'להפליג ⛵',late:'יאללה ⛵',arch:'🏆 איים שכבשת',back:'חזרה למפה',win:'כבשת את האי!',full:'האי הושלם במלואו!',flags:'🏝️⚓🏝️',tab:'מפה',loading:'מכינים את הספינה…',waits:'מחכה לך',isl:'האי'},
   desert:{day:'המסע במדבר',done:'הגעת לנווה המדבר היום! ',goal:'השיירה מגיעה לנווה המדבר אחרי {G} משימות. ',newT:'נווה מדבר חדש מחכה לך!',go:'לרכוב 🐪',late:'יאללה 🐪',arch:'🏆 נווי מדבר שכבשת',back:'חזרה למדבר',win:'כבשת את נווה המדבר!',full:'נווה המדבר הושלם במלואו!',flags:'🌴🐪🌴',tab:'מדבר',loading:'מעמיסים את הגמלים…',waits:'מחכה לך',isl:'נווה המדבר'},
   dance:{day:'האימון של היום',done:'סיימת את האימון היום! ',goal:'האימון נגמר אחרי {G} משימות. ',newT:'כוריאוגרפיה חדשה הגיעה!',go:'לרקוד 💃',late:'יאללה 💃',arch:'🏆 ריקודים שסיימת',back:'חזרה לסטודיו',win:'איזה ריקוד מושלם!',full:'הופעה מושלמת!',flags:'💃🎶💃',tab:'סטודיו',loading:'מדליקים את הזרקורים…',waits:'מחכה לך',isl:'הריקוד'},
   shop:{day:'הקניות של היום',done:'סל הקניות מלא היום! ',goal:'הסל מתמלא אחרי {G} משימות. ',newT:'קולקציה חדשה הגיעה!',go:'לקניון 🛍️',late:'יאללה 🛍️',arch:'🏆 חנויות שסיימת',back:'חזרה לקניון',win:'וואו, איזה לוק!',full:'סל מלא, קנייה מושלמת!',flags:'🛍️👗🛍️',tab:'קניון',loading:'פותחים את הקניון…',waits:'מחכה לך',isl:'החנות'},
   tennis:{day:'האימון היומי',done:'סיימת את האימון היום! ',goal:'האימון היומי נגמר אחרי {G} משימות. ',newT:'מגרש חדש מחכה לך!',go:'לעלות למגרש 🎾',late:'יאללה 🎾',arch:'🏆 משחקים שניצחת',back:'חזרה למגרשים',win:'ניצחת במשחק!',full:'ניצחון מושלם! Game, set, match!',flags:'🎾🏆🎾',tab:'מגרשים',loading:'מכינים את המגרש…',waits:'מחכה לך',isl:'המגרש'}};
 const TW=k=>{const v=WORDS[THEME()][k];return (WORLD==='math'||WORLD==='subj')&&typeof v==='string'?v.replace(/\s*Game, set, match!/,' 🎾'):v};
-const EBW={sea:{log:"Ship's Log",radio:'Radio Room',hunt:'Treasure Hunt',cap:"Captain's Log",anc:'⚓'},tennis:{log:'Match Schedule',radio:'Commentary Box',hunt:'Ball Hunt',cap:"Coach's Notes",anc:'🎾'},dance:{log:'Dance Diary',radio:'Music Room',hunt:'Step Hunt',cap:"Coach's Notes",anc:'💃'},shop:{log:'Style Diary',radio:'Mall Radio',hunt:'Bargain Hunt',cap:'Stylist Notes',anc:'🛍️'},desert:{log:'Caravan Log',radio:'Radio Tent',hunt:'Treasure Hunt',cap:"Caravan Master's Log",anc:'🐪'}};
+const EBW={city:{log:'Mission Log',radio:'City Radio',hunt:'Street Hunt',cap:"Boss's Notes",anc:'🚗'},sea:{log:"Ship's Log",radio:'Radio Room',hunt:'Treasure Hunt',cap:"Captain's Log",anc:'⚓'},tennis:{log:'Match Schedule',radio:'Commentary Box',hunt:'Ball Hunt',cap:"Coach's Notes",anc:'🎾'},dance:{log:'Dance Diary',radio:'Music Room',hunt:'Step Hunt',cap:"Coach's Notes",anc:'💃'},shop:{log:'Style Diary',radio:'Mall Radio',hunt:'Bargain Hunt',cap:'Stylist Notes',anc:'🛍️'},desert:{log:'Caravan Log',radio:'Radio Tent',hunt:'Treasure Hunt',cap:"Caravan Master's Log",anc:'🐪'}};
 const EBH={log:'לוח המשחקים',radio:'תא השדרן',hunt:'ציד',cap:'הערות המאמן'};
 const EB=k=>(WORLD==='math'||WORLD==='subj')&&k!=='anc'?EBH[k]:(EBW[THEME()]||EBW.sea)[k];
 const feat=k=>!S.profile||!S.profile.features||S.profile.features[k]!==false;
 const kidName=()=>S.profile&&S.profile.name?S.profile.name:'';
 function applyProfile(){
-  const n=kidName();const short=isViewer()?'דוח '+n:isParent()?'Boss':(S.profile&&S.profile.child==='gil')?'GilGul':(S.profile&&S.profile.child==='ariel')?'Ariel':(S.profile&&S.profile.child==='shaili')?'Shai-Li':(S.profile&&S.profile.child==='yuvik')?'Yuvik':(kidName()||'לומדים בכיף');
+  const n=kidName();const short=isViewer()?'דוח '+n:isParent()?'Boss':(S.profile&&S.profile.child==='gil')?'GilGul':(S.profile&&S.profile.child==='ariel')?'Ariel':(S.profile&&S.profile.child==='shaili')?'Shai-Li':(S.profile&&S.profile.child==='yuvik')?'Yuvik':(S.profile&&S.profile.child==='yonatan')?'Yonatan':(kidName()||'לומדים בכיף');
   document.title=isViewer()?'הדוח של '+n:'לומדים בכיף · '+(isParent()?'Boss':n);const h=document.querySelector('.brand h1');if(h)h.textContent='לומדים בכיף';
   const sub=document.querySelector('.brand .who');if(sub)sub.textContent=isViewer()?'הדוח של '+n:isParent()?'Boss · '+n:n;
   document.documentElement.dataset.theme=THEME();document.documentElement.dataset.lang=LANG();
-  const tn=THEME()==='tennis',bk=THEME()==='shop',dn=THEME()==='dance';const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=tn?'#0b2147':bk?'#2b1830':dn?'#160d2e':'#0a1a29';
+  const tn=THEME()==='tennis',bk=THEME()==='shop',dn=THEME()==='dance',cy=THEME()==='city';const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=tn?'#0b2147':bk?'#2b1830':dn?'#160d2e':cy?'#0d0b14':'#0a1a29';
   const at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(at)at.content=short;
-  const want=isViewer()?'manifest-report.webmanifest':isParent()?'manifest-boss.webmanifest':tn?'manifest-gil.webmanifest':bk?'manifest-ariel.webmanifest':dn?'manifest-shaili.webmanifest':'manifest.webmanifest';
+  const want=isViewer()?'manifest-report.webmanifest':isParent()?'manifest-boss.webmanifest':tn?'manifest-gil.webmanifest':bk?'manifest-ariel.webmanifest':dn?'manifest-shaili.webmanifest':cy?'manifest-yonatan.webmanifest':'manifest.webmanifest';
   const m=document.querySelector('link[rel="manifest"]');if(m&&m.getAttribute('href')!==want)m.setAttribute('href',want);
-  const ic=isParent()&&!isViewer()?'icon-512.png':tn?'icon-gil-512.png':bk?'icon-ariel-512.png':dn?'icon-shaili-512.png':'icon-512.png';const bi=document.querySelector('.brand img');if(bi&&bi.getAttribute('src')!==ic)bi.setAttribute('src',ic);
-  const ap=document.querySelector('link[rel="apple-touch-icon"]');if(ap)ap.setAttribute('href',isParent()&&!isViewer()?'apple-touch-icon.png':tn?'apple-touch-gil.png':bk?'apple-touch-ariel.png':dn?'apple-touch-shaili.png':'apple-touch-icon.png');
+  const ic=isParent()&&!isViewer()?'icon-512.png':tn?'icon-gil-512.png':bk?'icon-ariel-512.png':dn?'icon-shaili-512.png':cy?'icon-yonatan-512.png':'icon-512.png';const bi=document.querySelector('.brand img');if(bi&&bi.getAttribute('src')!==ic)bi.setAttribute('src',ic);
+  const ap=document.querySelector('link[rel="apple-touch-icon"]');if(ap)ap.setAttribute('href',isParent()&&!isViewer()?'apple-touch-icon.png':tn?'apple-touch-gil.png':bk?'apple-touch-ariel.png':dn?'apple-touch-shaili.png':cy?'apple-touch-yonatan.png':'apple-touch-icon.png');
   const mt2=document.querySelector('.tab[data-tab="map"] .lbl');if(mt2)mt2.textContent=TW('tab');
 }
 function resetChildState(){Object.assign(S,{progress:{unlocked:1,best:{},xp:0},session:newSession(),sessions:[],classWords:[],zoom:[],lessons:[],pendingPhotos:0,scheduleState:null,transcripts:[],screen:{name:'map'},calDay:null,editLesson:null,shots:[]});_trk=null}
@@ -940,7 +972,7 @@ function allIslands(){
   const list=book.length?book:legacy?ISLANDS.map(i=>({...i,kind:'base'})):[];
   if(S.classWords.length>=4)list.push({id:'cove',kind:'class',name:'מפרץ המטמון',en:'Treasure Cove',topic:'מילים מהכיתה',words:S.classWords.map(w=>({en:w.en,he:w.he,ex:w.ex||''}))});
   dailyIslands().forEach(x=>list.push(x));
-  (S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'אי חדש',en:l.en||'',topic:l.topic||(l.source==='זום'?'משיעור הזום':'מחומר שצילמת'),words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'||(l.subject&&!/אנגלית|english/i.test(l.subject))?'he':undefined,subject:l.subject||'',terms:l.terms&&typeof l.terms==='object'?l.terms:{},mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],zoomId:l.zoomId||'',zoomDate:l.zoomDate||'',howto:typeof l.howto==='string'?l.howto:'',howtoTitle:l.howtoTitle||'',order:+l.order||0,simple:!!l.simple,exam:l.exam&&typeof l.exam==='object'?l.exam:null,created:l.created||''})});
+  (S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'אי חדש',en:l.en||'',topic:l.topic||(l.source==='זום'?'משיעור הזום':'מחומר שצילמת'),words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'||(l.subject&&!/אנגלית|english/i.test(l.subject))?'he':undefined,subject:l.subject||'',terms:l.terms&&typeof l.terms==='object'?l.terms:{},mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],zoomId:l.zoomId||'',zoomDate:l.zoomDate||'',howto:typeof l.howto==='string'?l.howto:'',howtoTitle:l.howtoTitle||'',order:+l.order||0,simple:!!l.simple,write:!!l.write,exam:l.exam&&typeof l.exam==='object'?l.exam:null,created:l.created||''})});
   if(WORLD==='subj')return list.filter(isSubjL);
   if(!SHL())return list.filter(i=>!isSubjL(i));
   return list;
@@ -982,7 +1014,7 @@ function tracks(){
     class:[...all.filter(i=>i.kind==='lesson'&&i.source!=='זום'&&i.source!=='שיחה'&&i.source!=='אנסין'&&i.source!=='מבחן'&&i.lang!=='he').sort(byC),...all.filter(i=>i.kind==='class'),...book.filter(i=>!i.text)],
     zoom:all.filter(i=>i.kind==='lesson'&&i.source==='זום').sort(byC),
     unseen:[...book.filter(i=>i.text),...all.filter(i=>i.kind==='lesson'&&i.source==='אנסין').sort((a,b)=>(a.order-b.order)||byC(a,b))]};
-  _trk=TRACKS.filter(t=>t.k!=='zoom'||feat('zoom')).map(t=>{const list=lists[t.k];const active=list.find(i=>!isDone(i))||null;
+  _trk=TRACKS.filter(t=>(t.k!=='zoom'||feat('zoom'))&&!(THEME()==='city'&&t.k==='unseen'&&!lists.unseen.length)).map(t=>{const list=lists[t.k];const active=list.find(i=>!isDone(i))||null;
     const done=list.filter(isDone);const started=list.filter(i=>i!==active&&!isDone(i)&&S.progress.best[i.id]);
     const queue=list.filter(i=>i!==active&&!isDone(i)&&!S.progress.best[i.id]);
     return {...t,active,done,started,queue,none:list.length?t.none:t.empty,...(!active&&t.k==='class'&&procList().length?{proc:true,none:'⏳ החומר בעיבוד, האי יופיע כאן בקרוב'}:{})}});
@@ -1050,6 +1082,7 @@ function stationsOf(i){
   if(i.text&&i.lang!=='he')st.push({k:'readtext',ic:I.mic2,t:'קוראת עם המורה 🧑‍🏫',d:readSR()?'את קוראת, המורה מסמן ועוזר לתקן':'עובד בטלפון עם כרום (אנדרואיד)',m:pct('readtext'),scored:readSR()?1:0});
   if(w.length)st.push({k:'learn',ic:I.cards,t:'כרטיסיות מילים',d:`${w.length} מילים עם הקראה`,m:b.learn?'נלמד':''});
   if(w.filter(x=>spellable(x.en)).length>=3)st.push({k:'spell',ic:I.spell,t:'בונים מילה',d:'שומעים ובונים את המילה מאותיות',m:pct('spell'),scored:1});
+  if(i.write&&w.length)st.push({k:'write',ic:I.spell,t:'✍️ כותבים באצבע',d:'שומעים, רואים תרגום וכותבים באנגלית',m:pct('write'),scored:1});
   if(w.length>=4)st.push({k:'quiz',ic:I.quiz,t:'משחק מילים',d:'תרגום והאזנה',m:pct('quiz'),scored:1});
   (i.games||[]).forEach((g,n)=>{if(g.kind==='pairs'&&YUV())return;const rs=((S.progress.rounds||{})[i.id]||{})[n];st.push({k:'g'+n,ic:GAME_IC[g.kind]||I.quiz,t:g.title||'תרגיל',d:g.desc||GAME_DESC[g.kind]||'',m:rs&&rs.fresh?'🔄 סבב חדש':pct('g'+n),scored:1})});
 
@@ -1091,9 +1124,10 @@ function render(){
   else if(S.tab==='parent') v.innerHTML=viewParent();
   else{
     const sc=S.screen;
-    const map={readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
+    const map={write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
     v.innerHTML=(map[sc.name]||viewMap)();
   }
+  if(S.screen&&S.screen.name==='write')setTimeout(wrInit,0);
   if(S.confirm&&S.tab==='map')v.insertAdjacentHTML('beforeend',confirmHTML());
   if(S.ref&&LANG()==='ar')v.insertAdjacentHTML('beforeend',refHTML());
   if(false){ymCheckBoat();if(!S.ymModal)ymParentBoat();if(S.ymModal)v.insertAdjacentHTML('beforeend',ymModalHTML())}
@@ -1115,8 +1149,8 @@ function meterHTML(){
   return `<section class="voyage" aria-label="${TW('day')}">
     <div class="row"><span class="lbl">${TW('day')}</span><span class="num" id="mNum"></span></div>
     <div class="track"><div class="line"></div><div class="done" id="mDone"></div>
-      ${tn||THEME()==='desert'||THEME()==='shop'||THEME()==='dance'?`<span class="port" aria-hidden="true" style="font-size:16px;line-height:18px">${tn?'🏆':THEME()==='shop'?'👗':THEME()==='dance'?'🪩':'🌴'}</span>`:'<svg class="port" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v11M4 9a5 5 0 0 0 10 0M6 5h6" stroke="#d6a64a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'}
-      <div class="ship" id="mShip">${THEME()==='dance'?'<span style="font-size:26px;line-height:30px">💃</span>':THEME()==='shop'?'<span style="font-size:26px;line-height:30px">🛍️</span>':!tn&&fleetOn()?vehSVG(fleetState().lv,34):tn?'<svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15" cy="15" r="12" fill="#d7f23c" stroke="#9fb61f" stroke-width="1.5"/><path d="M5 9 C11 12 11 18 5 21 M25 9 C19 12 19 18 25 21" stroke="#fff" stroke-width="2" fill="none"/></svg>':I.ship}</div></div>
+      ${tn||THEME()==='desert'||THEME()==='shop'||THEME()==='dance'||THEME()==='city'?`<span class="port" aria-hidden="true" style="font-size:16px;line-height:18px">${tn?'🏆':THEME()==='shop'?'👗':THEME()==='dance'?'🪩':THEME()==='city'?'🏁':'🌴'}</span>`:'<svg class="port" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v11M4 9a5 5 0 0 0 10 0M6 5h6" stroke="#d6a64a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'}
+      <div class="ship" id="mShip">${THEME()==='city'?`<span style="font-size:26px;line-height:30px">${(FLEETS()[fleetState().lv]||{e:'🚗'}).e}</span>`:THEME()==='dance'?'<span style="font-size:26px;line-height:30px">💃</span>':THEME()==='shop'?'<span style="font-size:26px;line-height:30px">🛍️</span>':!tn&&fleetOn()?vehSVG(fleetState().lv,34):tn?'<svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15" cy="15" r="12" fill="#d7f23c" stroke="#9fb61f" stroke-width="1.5"/><path d="M5 9 C11 12 11 18 5 21 M25 9 C19 12 19 18 25 21" stroke="#fff" stroke-width="2" fill="none"/></svg>':I.ship}</div></div>
     <div class="streak" id="mStreak"></div>
     ${examHTML()}
   </section>`;
@@ -1164,7 +1198,7 @@ function viewMap(){
   else if(T.length===1){H=230;pos=[{x:180,y:120}]}
   else{H=T.length===2?330:T.length<=3?470:180+(T.length-1)*150;pos=T.length===2?[{x:240,y:240},{x:120,y:95}]:T.length<=3?[{x:248,y:385},{x:110,y:235},{x:250,y:95}]:T.map((_,k)=>({x:k%2?110:250,y:H-85-k*150}))}
   const depths=Array.from({length:7},(_,k)=>[[40,320,180,30,330,200][k%6],k*70+40,String(5+(k*7)%27)]).map(([x,y,t])=>`<text x="${x}" y="${y}" font-size="10" fill="#5f84a0" font-family="Assistant" font-style="italic">${t}</text>`).join('');
-  const tn=THEME()==='tennis',ds=THEME()==='desert',bk=THEME()==='shop',dn=THEME()==='dance';const BK=['👗','👠','👜','🧥','👟','🕶️','👒','💍'],DN=['💃','🩰','🎶','🪩','🎤','🎀','👯','⭐'];
+  const tn=THEME()==='tennis',ds=THEME()==='desert',bk=THEME()==='shop',dn=THEME()==='dance',cy=THEME()==='city';const CY=['🏢','🏦','🏨','🏬','🏪','🏟️','🎰','🏭'];const BK=['👗','👠','👜','🧥','👟','🕶️','👒','💍'],DN=['💃','🩰','🎶','🪩','🎤','🎀','👯','⭐'];
   const nodes=T.map((t,k)=>{const {x,y}=pos[k];const i=t.active;
     if(t.teaser)return `<g class="teaser" tabindex="0" role="button" aria-label="ריקוד חדש: צלמי חומר" data-act="tab" data-tab="camera" transform="translate(${x},${y})">
       <g transform="translate(0,-56)"><rect x="-64" y="-14" width="128" height="26" rx="13" fill="#2a1658" stroke="#ff9fd0" stroke-width="1.5" stroke-dasharray="4 3"/><text x="0" y="4" text-anchor="middle" font-family="Assistant" font-weight="800" font-size="13" fill="#ffd1ea">✨ הריקוד הבא שלך</text></g>
@@ -1184,7 +1218,7 @@ function viewMap(){
       <g transform="translate(0,-58)"><rect x="-62" y="-14" width="124" height="26" rx="13" fill="#0b1c2b" stroke="${t.flag}" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-family="Assistant" font-weight="800" font-size="14" fill="${t.flag}">${t.ic} ${t.t}</text></g>
       ${fresh?`<ellipse class="glow" cx="0" cy="4" rx="54" ry="32" fill="rgba(240,195,94,.18)" stroke="#f0c35e" stroke-width="2.5"/>`:''}
       <ellipse class="ring" cx="0" cy="4" rx="48" ry="27" fill="none" stroke="#2a6a92" stroke-width="1" stroke-dasharray="3 4"/>
-      ${dn?`<ellipse cx="0" cy="14" rx="46" ry="15" fill="url(#dnspot)"/><ellipse cx="0" cy="10" rx="36" ry="14" fill="#2a1658" stroke="#ffcf4a" stroke-width="2"/><text x="0" y="12" text-anchor="middle" font-size="30">${DN[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%DN.length]}</text>`:bk?(()=>{const st=mallStoreOf(i.id);return `<rect x="-40" y="-22" width="80" height="50" rx="6" fill="#fff" stroke="${st.c}" stroke-width="2"/><path d="M-44 -22 h88 l-6 12 h-76z" fill="${st.c}"/>${[-30,-10,10,30].map(x=>`<path d="M${x-8} -10 q8 10 16 0z" fill="${st.c}" opacity=".85"/>`).join('')}<text x="0" y="-13" text-anchor="middle" font-family="Assistant" font-weight="900" font-size="10" fill="#fff" style="direction:ltr">${esc(st.n)}</text><text x="0" y="22" text-anchor="middle" font-size="28">${BK[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%BK.length]}</text>`})():ds?`<ellipse cx="0" cy="12" rx="40" ry="14" fill="#e8c27a"/><ellipse cx="2" cy="10" rx="24" ry="8" fill="#38a3c9"/><ellipse cx="-4" cy="8" rx="10" ry="3" fill="#8fd6ec"/><text x="-26" y="6" font-size="30">🌴</text><text x="12" y="0" font-size="24">🌴</text>`:tn?`<ellipse cx="0" cy="22" rx="26" ry="6" fill="rgba(0,0,0,.25)"/><circle cx="0" cy="0" r="26" fill="#d7f23c" stroke="#a3bb1c" stroke-width="2"/><path d="M-22 -13 C-8 -6 -8 6 -22 13 M22 -13 C8 -6 8 6 22 13" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+      ${cy?`<ellipse cx="0" cy="14" rx="46" ry="14" fill="#1b1430" stroke="${t.flag}" stroke-width="2.5"/><ellipse cx="0" cy="14" rx="52" ry="18" fill="none" stroke="${t.flag}" stroke-opacity=".35" stroke-width="6"/><text x="0" y="10" text-anchor="middle" font-size="38">${CY[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%CY.length]}</text><text x="30" y="24" font-size="18">🚗</text>`:dn?`<ellipse cx="0" cy="14" rx="46" ry="15" fill="url(#dnspot)"/><ellipse cx="0" cy="10" rx="36" ry="14" fill="#2a1658" stroke="#ffcf4a" stroke-width="2"/><text x="0" y="12" text-anchor="middle" font-size="30">${DN[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%DN.length]}</text>`:bk?(()=>{const st=mallStoreOf(i.id);return `<rect x="-40" y="-22" width="80" height="50" rx="6" fill="#fff" stroke="${st.c}" stroke-width="2"/><path d="M-44 -22 h88 l-6 12 h-76z" fill="${st.c}"/>${[-30,-10,10,30].map(x=>`<path d="M${x-8} -10 q8 10 16 0z" fill="${st.c}" opacity=".85"/>`).join('')}<text x="0" y="-13" text-anchor="middle" font-family="Assistant" font-weight="900" font-size="10" fill="#fff" style="direction:ltr">${esc(st.n)}</text><text x="0" y="22" text-anchor="middle" font-size="28">${BK[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%BK.length]}</text>`})():ds?`<ellipse cx="0" cy="12" rx="40" ry="14" fill="#e8c27a"/><ellipse cx="2" cy="10" rx="24" ry="8" fill="#38a3c9"/><ellipse cx="-4" cy="8" rx="10" ry="3" fill="#8fd6ec"/><text x="-26" y="6" font-size="30">🌴</text><text x="12" y="0" font-size="24">🌴</text>`:tn?`<ellipse cx="0" cy="22" rx="26" ry="6" fill="rgba(0,0,0,.25)"/><circle cx="0" cy="0" r="26" fill="#d7f23c" stroke="#a3bb1c" stroke-width="2"/><path d="M-22 -13 C-8 -6 -8 6 -22 13 M22 -13 C8 -6 8 6 22 13" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
       :`<path d="M-38 6 C-34 -16 -9 -22 7 -18 C29 -13 42 -2 36 11 C27 24 -25 26 -38 6Z" fill="${i.kind==='lesson'?'#f2dfae':'#e8d6a4'}"/>
       <path d="M-25 2 C-20 -13 -2 -16 9 -11 C22 -7 25 4 16 9 C2 15 -20 13 -25 2Z" fill="${i.kind==='lesson'?'#2f9f8a':'#3f8f6b'}"/>
       <path d="M7 -11 v-24" stroke="#0f2233" stroke-width="1.6"/><path d="M7 -35 l15 5 -15 5z" fill="${t.flag}"/>`}
@@ -1204,7 +1238,13 @@ function viewMap(){
   return meterHTML()+fleetCardHTML()+mallCardHTML()+danceCardHTML()+refb+banner+procBannerHTML()+pushCardHTML()+`<section class="map" aria-label="מפת האיים">
     <svg viewBox="0 0 ${W} ${H}" role="group">
       <defs><pattern id="wv" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9 q10 -6 20 0 t20 0" fill="none" stroke="#174260" stroke-width="1.2"/></pattern></defs>
-      ${dn?`<defs><radialGradient id="dnspot"><stop offset="0" stop-color="#fff2b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient><linearGradient id="dnfloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1660"/><stop offset="1" stop-color="#140a2e"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#dnfloor)"/>
+      ${cy?`<defs><linearGradient id="cynight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1747"/><stop offset="1" stop-color="#0e0b18"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#cynight)"/>
+      <g fill="#241a3a">${[...Array(12)].map((_,k)=>`<rect x="${k*31}" y="${8+((k*37)%40)}" width="26" height="${60-((k*37)%40)}"/>`).join('')}</g>
+      <g fill="#ffd23f" opacity=".55">${[...Array(26)].map((_,k)=>`<rect x="${6+(k*53)%350}" y="${16+(k*29)%50}" width="3" height="4"/>`).join('')}</g>
+      <g stroke="#3a3150" stroke-width="22" fill="none" stroke-linecap="round"><path d="M-20 ${H*0.34} H${W+20}"/><path d="M-20 ${H*0.7} H${W+20}"/><path d="M${W*0.5} 70 V${H+20}"/></g>
+      <g stroke="#ffd23f" stroke-width="2" stroke-dasharray="10 10" fill="none" opacity=".8"><path d="M-20 ${H*0.34} H${W+20}"/><path d="M-20 ${H*0.7} H${W+20}"/><path d="M${W*0.5} 70 V${H+20}"/></g>
+      <circle cx="${W-40}" cy="34" r="16" fill="#fff4c9" opacity=".9"/><text x="14" y="${H-16}" font-size="22">🌴</text><text x="${W-36}" y="${H*0.52}" font-size="20">🌴</text><text x="16" y="${H*0.5}" font-size="18">🚕</text>
+      <polyline points="${pos.slice(0,T.length).map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#ff4fa3" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" opacity=".95"/>`:dn?`<defs><radialGradient id="dnspot"><stop offset="0" stop-color="#fff2b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient><linearGradient id="dnfloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1660"/><stop offset="1" stop-color="#140a2e"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#dnfloor)"/>
       <g opacity=".13">${[0,1,2].map(k=>`<path d="M${60+k*120} 0 L${35+k*120} ${H} L${85+k*120} ${H}Z" fill="${['#ff6fb5','#ffcf4a','#7ad7ff'][k]}"/>`).join('')}</g>
       <g stroke="#6b4fb0" stroke-width="1" opacity=".35">${[...Array(9)].map((_,k)=>`<line x1="0" y1="${H*0.15+k*H*0.1}" x2="${W}" y2="${H*0.15+k*H*0.1}"/>`).join('')}</g>
       <text x="${W/2}" y="${dnC?28:34}" text-anchor="middle" font-size="${dnC?24:30}">🪩</text><text x="22" y="${H-22}" font-size="20">🎵</text><text x="${W-40}" y="${H*0.5}" font-size="20">🎶</text><text x="20" y="${H*0.4}" font-size="18">✨</text>
@@ -1226,11 +1266,12 @@ function viewMap(){
       <g stroke="#1d4a6a" stroke-width=".6">${[60,120,180,240,300].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`).join('')}${[100,200,300,400].map(y=>`<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`).join('')}</g>
       ${depths}
       <polyline points="${pos.slice(0,T.length).map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#d6a64a" stroke-width="2" stroke-dasharray="6 6" opacity=".5"/>`}
-      ${tn||ds||bk||dn?'':`<g transform="translate(40,${H-40})" opacity=".85"><circle r="22" fill="none" stroke="#5f84a0"/><path d="M0 -20 L4 0 L0 20 L-4 0Z" fill="#d6a64a"/><path d="M-20 0 L0 -4 L20 0 L0 4Z" fill="#5f84a0"/><text y="-26" text-anchor="middle" font-size="10" fill="#d6a64a" font-family="Assistant" font-weight="700">N</text></g>`}
+      ${tn||ds||bk||dn||cy?'':`<g transform="translate(40,${H-40})" opacity=".85"><circle r="22" fill="none" stroke="#5f84a0"/><path d="M0 -20 L4 0 L0 20 L-4 0Z" fill="#d6a64a"/><path d="M-20 0 L0 -4 L20 0 L0 4Z" fill="#5f84a0"/><text y="-26" text-anchor="middle" font-size="10" fill="#d6a64a" font-family="Assistant" font-weight="700">N</text></g>`}
       ${nodes}
     </svg></section>
     ${archive}
-    <p class="maphint">${T.some(t=>t.active||t.done.length)?SHL()?'לכל מקצוע יש מסלול משלו, ואפשר לרקוד כמה ריקודים במקביל. ריקוד שמסיימים ב־85% ומעלה נותן בגד חדש 💃':(classSlots()>1?'אפשר לשחק בשני מגרשים במקביל. כשמנצחים באחד':'בכל מסלול יש אי אחד פעיל. כשכובשים אותו')+' (70% ברוב התחנות) נפתח הבא בתור.':(SHL()?(S.pendingPhotos?'הריקוד הראשון שלך בהכנה ⏳ כשהוא מוכן הוא יופיע כאן 💃':'עוד אין ריקודים. כשתצלמי חומר בלשונית "צילום" (בכל מקצוע), הריקוד הראשון שלך יופיע כאן 💃'):'עוד אין איים. כשאבא יעלה חומר מהכיתה, האי הראשון יופיע כאן.')}</p>`;
+    <p class="maphint">${T.some(t=>t.active||t.done.length)?SHL()?'לכל מקצוע יש מסלול משלו, ואפשר לרקוד כמה ריקודים במקביל. ריקוד שמסיימים ב־85% ומעלה נותן בגד חדש 💃':(classSlots()>1?'אפשר לשחק בשני מגרשים במקביל. כשמנצחים באחד':'בכל מסלול יש אי אחד פעיל. כשכובשים אותו')+' (70% ברוב התחנות) נפתח הבא בתור.'
+      :THEME()==='city'?'עוד אין משימות. ברגע שיעלה חומר חדש, המשימה הראשונה תופיע כאן 🚗':(SHL()?(S.pendingPhotos?'הריקוד הראשון שלך בהכנה ⏳ כשהוא מוכן הוא יופיע כאן 💃':'עוד אין ריקודים. כשתצלמי חומר בלשונית "צילום" (בכל מקצוע), הריקוד הראשון שלך יופיע כאן 💃'):'עוד אין איים. כשאבא יעלה חומר מהכיתה, האי הראשון יופיע כאן.')}</p>`;
 }
 function trackLabel(i){if((SHL()||isSubjL(i))&&i.kind!=='daily'){const g=subjOf(i);return ((SUBJ_IC[g]||['🎶'])[0])+' '+g}const t=TRACKS.find(x=>x.k===trackOf(i))||MATH_TRACKS.find(x=>x.k===trackOf(i))||(trackOf(i)==='daily'?{ic:'📖',t:'סיפור יומי'}:trackOf(i)==='ymx'?{ic:'🔢',t:'מספרים מכוונים'}:null);return t?t.ic+' '+t.t:''}
 function viewMapLegacy(){
@@ -1381,7 +1422,8 @@ function viewResult(){
   const msg=r.unlocked?`פתחת את <b>${esc(r.unlocked)}</b>! הספינה מפליגה הלאה.`:(r.kind!=='learn'&&r.kind!=='story'&&pct<70?'מ־70% ומעלה זה נחשב הצלחה בתחנה. עוד ניסיון אחד?':'');
   const isl=islandById(r.id);
   const done=r.islandDone?`<section class="card conquer"><div class="flagrow">${TW('flags')}</div><h2>${r.islandDone==='full'?TW('full'):TW('win')}</h2><p>${esc(isl?isl.name:'')}${r.unlocked?` · האי הבא נפתח: <b>${esc(r.unlocked)}</b>`:''}</p>${isl?islandReportHTML(isl):''}</section>`:'';
-  return done+`<section class="card result">
+  const mp=THEME()==='city'?(r.kind==='learn'||r.kind==='story'||pct>=70?`<div class="mpass"><b>MISSION PASSED!</b><span>RESPECT +</span><em>+$${(r.kind==='learn'||r.kind==='story'?100:pct*10).toLocaleString('en-US')}</em></div>`:`<div class="mpass fail"><b>MISSION FAILED</b><span>עוד ניסיון וזה שלך</span></div>`):'';
+  return mp+done+`<section class="card result">
     <div class="stars">${[0,1,2].map(n=>I.star(n<s)).join('')}</div>
     <div class="big">${r.kind==='story'?'קראת את הטקסט!':r.kind==='learn'?'סיימת ללמוד!':r.kind==='read'?`${r.correct} / ${r.total} בלי עזרה`:pct+'%'}</div>
     ${r.kind==='readtext'&&isl&&isl.text?`<p>קריאת אנסין: <span class="en">${esc(isl.text.title)}</span></p>`:`<p>${esc(r.title)}${r.kind!=='learn'&&r.kind!=='read'&&r.kind!=='story'?` · ${r.correct} מתוך ${r.total}`:''}</p>`}
@@ -1588,6 +1630,43 @@ function viewSpell(){
   </section>`;
 }
 
+/* ✍️ כתיבה באצבע: ציור על המסך, זיהוי כתב יד (Google Input Tools), ואם אין חיבור: בדיקה עצמית */
+const wrNorm=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,'');
+function viewWrite(){const sc=S.screen;const i=islandById(sc.id);const w=sc.items[sc.idx];const r=sc.res;
+  const letters=w.en.split('').map(ch=>ch===' '?'   ':'_').join('');
+  const resHTML=!r?'':r.state==='checking'?'<p class="fb">בודק את הכתב… ⏳</p>':r.state==='ok'?`<p class="fb ok">מצוין! כתבת נכון ✍️</p><div class="wrres en"><span class="ok">${esc(w.en)}</span></div>`
+    :r.state==='bad'?`<p class="fb bad">זיהיתי: <span class="en">${esc(r.got||'?')}</span> · כותבים כך:</p><div class="wrres en">${w.en.split('').map((ch,k)=>`<span class="${(r.got||'')[k]&&String(r.got)[k].toLowerCase()===ch.toLowerCase()?'ok':'bad'}">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}</div>`
+    :r.state==='self'?`<p class="fb">לא הצלחתי לבדוק את הכתב (אין חיבור?). השווה בעצמך:</p><div class="wrres en">${esc(w.en)}</div><div class="btns" style="justify-content:center"><button class="btn brass small" data-act="wrSelf" data-v="1">✅ כתבתי נכון</button><button class="btn ghost small" data-act="wrSelf" data-v="0">❌ טעיתי</button></div>`:'';
+  const done=r&&(r.state==='ok'||r.state==='bad'||r.state==='selfdone');
+  return gameHead({...sc,title:'✍️ כותבים באצבע'},i,sc.items.length,sc.idx)+`<div class="wr">
+    <div class="wrq"><span>${esc(w.he)}</span><button class="speak" data-act="say" data-text="${esc(w.en)}" aria-label="השמע">${I.speaker}</button></div>
+    <div class="wrhint">${letters}</div>
+    ${sc.kb?`<input class="wrkb" id="wrKb" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type here" ${done?'disabled':''}>`:`<div class="wrpad"><canvas id="wrC"></canvas><div class="base"></div>${sc.ink.length?'':'<div class="ph">כתוב כאן באצבע ✍️</div>'}</div>`}
+    ${resHTML}
+    ${done?`<div class="btns" style="justify-content:center">${r.state==='bad'&&sc.tries<2?'<button class="btn ghost" data-act="wrAgain">לנסות שוב</button>':''}<button class="btn brass" data-act="wrNext">${sc.idx===sc.items.length-1?'לתוצאות':'הבאה'}</button></div>`
+      :r&&r.state==='checking'?'':`<div class="btns" style="justify-content:center"><button class="btn brass" data-act="wrCheck">בדיקה ✓</button>${sc.kb?'':'<button class="btn ghost small" data-act="wrUndo">↶ בטל קו</button><button class="btn ghost small" data-act="wrClear">🧽 נקה</button>'}<button class="btn ghost small" data-act="wrKb">${sc.kb?'✍️ כתיבה באצבע':'⌨️ מקלדת'}</button></div>`}
+  </div></section>`}
+function wrDraw(){const sc=S.screen,c=document.getElementById('wrC');if(!c||!sc)return;const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;if(c.width!==Math.round(r.width*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1d1535';
+  sc.ink.forEach(st=>{x.beginPath();st.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(st.length===1)x.lineTo(st[0][0]+.1,st[0][1]+.1);x.stroke()})}
+function wrInit(){const sc=S.screen;if(!sc||sc.name!=='write')return;const c=document.getElementById('wrC');if(!c||c._wr){wrDraw();return}c._wr=1;wrDraw();
+  let cur=null;const pt=e=>{const r=c.getBoundingClientRect();return [Math.round(e.clientX-r.left),Math.round(e.clientY-r.top),Date.now()]};
+  c.addEventListener('pointerdown',e=>{if(sc.res&&sc.res.state!=='self')return;e.preventDefault();c.setPointerCapture(e.pointerId);cur=[pt(e)];sc.ink.push(cur);const ph=c.parentNode.querySelector('.ph');if(ph)ph.remove();wrDraw()});
+  c.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();cur.push(pt(e));wrDraw()});
+  const end=()=>{cur=null};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  const kb=document.getElementById('wrKb');if(kb){kb.focus()}}
+async function wrRecognize(ink,w,h){const t0=ink[0]&&ink[0][0]?ink[0][0][2]:Date.now();
+  const body={options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:Math.round(w),writing_area_height:Math.round(h)},ink:ink.map(st=>[st.map(p=>p[0]),st.map(p=>p[1]),st.map(p=>p[2]-t0)]),language:'en'}]};
+  const ac=new AbortController();const to=setTimeout(()=>ac.abort(),7000);
+  try{const r=await fetch('https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});const j=await r.json();clearTimeout(to);if(j[0]!=='SUCCESS')throw new Error('hw');return (j[1]&&j[1][0]&&j[1][0][1])||[]}finally{clearTimeout(to)}}
+async function wrCheck(){const sc=S.screen;const w=sc.items[sc.idx];
+  if(sc.kb){const v=(document.getElementById('wrKb')||{}).value||'';if(!v.trim()){toast('קודם כותבים את המילה');return}wrJudge(sc,w,[v]);return}
+  if(!sc.ink.length){toast('קודם כותבים את המילה באצבע ✍️');return}
+  const c=document.getElementById('wrC');const r=c?c.getBoundingClientRect():{width:340,height:190};sc.res={state:'checking'};render();
+  try{const cands=await wrRecognize(sc.ink,r.width,r.height);if(S.screen!==sc)return;wrJudge(sc,w,cands)}catch(e){if(S.screen!==sc)return;sc.res={state:'self'};render()}}
+function wrJudge(sc,w,cands){const want=wrNorm(w.en);const ok=cands.slice(0,6).some(c=>wrNorm(c)===want);
+  if(ok){sc.correct+=sc.tries?0.5:1;sc.res={state:'ok'};sfx.ok()}else{sc.res={state:'bad',got:cands[0]||''};sfx.bad();if(!sc.missed.includes(w.en))sc.missed.push(w.en)}
+  render();say(w.en)}
 /* karaoke reading */
 const BASICW=new Set(['a','an','the','and','is','are','am','i','you','he','she','it','we','they','to','of','in','on','at','my','his','her','your','this','that','with','for','but','not','do','does','can']);
 function dictOfText(i){const seen=new Set(),out=[];(i.text.paras||[]).join(' ').split(/\s+/).forEach(w=>{const k=w.replace(/[\u2018\u2019]/g,"'").replace(/^[^\w']+|[^\w']+$/g,'');const lk=k.toLowerCase();
@@ -2218,6 +2297,13 @@ document.addEventListener('click',e=>{
       const w=sc.items[sc.idx];if(sc.built.length===plainW(w.en).length){sc.checked=true;sc.ok=sc.built.map(x=>x.ch).join('')===plainW(w.en);
         if(sc.ok){sc.correct++;sfx.ok()}else{sfx.bad();sc.missed.push(w.en)}say(w.en)}
       render();break;}
+    case 'wrCheck':wrCheck();break;
+    case 'wrUndo':{sc.ink.pop();render();break;}
+    case 'wrClear':{sc.ink=[];render();break;}
+    case 'wrKb':{sc.kb=!sc.kb;sc.ink=[];sc.res=null;render();break;}
+    case 'wrSelf':{const w=sc.items[sc.idx];if(el.dataset.v==='1'){sc.correct++;sfx.ok()}else{sfx.bad();if(!sc.missed.includes(w.en))sc.missed.push(w.en)}sc.res={state:'selfdone'};render();break;}
+    case 'wrAgain':{sc.tries++;sc.ink=[];sc.res=null;render();break;}
+    case 'wrNext':{if(sc.idx<sc.items.length-1){sc.idx++;sc.ink=[];sc.res=null;sc.tries=0;render();say(sc.items[sc.idx].en)}else finishActivity('write','כותבים באצבע',Math.round(sc.correct),sc.items.length,sc.missed);break;}
     case 'spBack':{const t=sc.built.pop();if(t)t.used=false;render();break;}
     case 'spNext':{if(sc.idx<sc.items.length-1){sc.idx++;Object.assign(sc,spellState(sc.items[sc.idx]));render();say(sc.items[sc.idx].en)}else finishActivity('spell','בונים מילה',sc.correct,sc.items.length,sc.missed);break;}
     case 'kPlay':kPlay(0);break;
@@ -2268,6 +2354,7 @@ document.addEventListener('click',e=>{
       const id=el.dataset.id,k=el.dataset.k,i=islandById(id);if(!i)break;
       kRun++;clearTimeout(kTimer);
       if(k==='story'){S.screen={name:'karaoke',id,slow:false}}
+      else if(k==='write'){const ws=shuffle(i.words.slice()).slice(0,10);const sc0={name:'write',id,items:ws,idx:0,correct:0,missed:[],ink:[],res:null,tries:0,kb:false};S.screen=sc0;setTimeout(()=>{if(S.screen===sc0)say(ws[0].en)},350)}
       else if(k==='spell'){const sp=buildSpell(i);S.screen=sp;setTimeout(()=>{if(S.screen===sp)say(sp.items[0].en)},350)}
       else if(/^g\d+$/.test(k)){S.screen=buildGame(i,+k.slice(1))}
       else if(k==='readtext'){S.screen={name:'readtext',id,pi:0,res:[],heard:[],ms:[],listening:false}}
@@ -2911,8 +2998,32 @@ const SEA_NICK=["קיסם", "בועה", "חץ קטן", "צבר", "חותרת", "
 const DES_NICK=["דבשתון", "דבשת כפולה", "עקשן", "רוח המדבר", "שיירת הכוכבים", "גולש הדיונות", "גלגל חול", "זמזום", "קופץ דיונות", "צל נודד", "כוח סוס", "חיפושית חול", "הסיירת", "הנווד", "עין הנשר", "נווה נייד", "סופת חול", "מלך הדקאר", "השואג", "המפלצת מהדיונות"];
 const fullName=b=>b.nick&&b.nick!==b.en?`${b.n} "${b.nick}"`:b.n;
 
-const FLEETS=()=>{const ds=THEME()==='desert';const F=ds?DESERT:FLEET;const N=ds?DES_NICK:SEA_NICK;F.forEach((b,k)=>{if(!b.nick)b.nick=N[k]});return F};
-const vehSVG=(i,size)=>THEME()==='desert'?desertSVG(i,size):boatSVG(i,size);
+const CITYV=[
+ {n:'סקייטבורד',en:'Skateboard',e:'🛹',nick:'גלגלון',story:'ארבעה גלגלים, קרש אחד, והרבה סטייל. ככה מתחילים בעיר!'},
+ {n:'קורקינט',en:'Kick Scooter',e:'🛴',nick:'בועט',story:'דוחפים ברגל ועפים בין המכוניות.'},
+ {n:'אופניים',en:'Bicycle',e:'🚲',nick:'דוושה',story:'אופני BMX שחורים. קפיצות על המדרכה מותרות.'},
+ {n:'טוסטוס',en:'Moped',e:'🛵',nick:'זמזום',story:'מנוע קטן, רעש גדול. כל השכונה שומעת שהגעת.'},
+ {n:'אופנוע',en:'Motorbike',e:'🏍️',nick:'רעם',story:'אופנוע אדום מבריק. קסדה על הראש ויוצאים לכביש.'},
+ {n:'מכונית קטנה',en:'Compact Car',e:'🚗',nick:'פצפון',story:'האוטו הראשון שלך! קטן, אבל שלך.'},
+ {n:'מונית',en:'Taxi',e:'🚕',nick:'צהובה',story:'מונית צהובה. מכירים כל רחוב בעיר.'},
+ {n:'ג׳יפ',en:'SUV',e:'🚙',nick:'שועל השטח',story:'ג׳יפ גבוה שעולה על כל מדרכה.'},
+ {n:'טנדר',en:'Pickup Truck',e:'🛻',nick:'סוס עבודה',story:'טנדר חזק עם ארגז מאחור. מעמיסים ונוסעים.'},
+ {n:'מכונית ספורט',en:'Sports Car',e:'🏎️',nick:'ברק',story:'מכונית ספורט נמוכה ומהירה. מאפס למאה בשתי שניות.'},
+ {n:'ניידת',en:'Police Cruiser',e:'🚓',nick:'סירנה',story:'ניידת עם אורות כחולים. עכשיו אתה שומר על העיר!'},
+ {n:'כבאית',en:'Fire Truck',e:'🚒',nick:'המצילה',story:'כבאית ענקית עם סולם. גיבור השכונה.'},
+ {n:'לימוזינה',en:'Limousine',e:'🚘',nick:'הבוס',story:'לימוזינה שחורה ארוכה. נהג פותח לך את הדלת.'},
+ {n:'סירת מרוץ',en:'Speedboat',e:'🚤',nick:'גל',story:'סירת מרוץ בנמל של העיר. ווווום על המים!'},
+ {n:'משאית מפלצת',en:'Monster Truck',e:'🛻',fire:1,nick:'המפלצת',story:'גלגלי ענק ואש מהאגזוז. מועכים מכשולים.'},
+ {n:'מסוק',en:'Helicopter',e:'🚁',nick:'רוטור',story:'מסוק פרטי על גג גורד השחקים. כל העיר מתחתיך.'},
+ {n:'מטוס קל',en:'Small Plane',e:'🛩️',nick:'נשר',story:'מטוס קטן לטיסות מעל החוף.'},
+ {n:'מטוס פרטי',en:'Private Jet',e:'✈️',nick:'VIP',story:'ג׳ט פרטי עם כורסאות עור. טסים לחופשה.'},
+ {n:'מטוס קרב',en:'Fighter Jet',e:'🛫',fire:1,nick:'הטייס',story:'הכי מהיר בשמיים. רק אלופים מגיעים לכאן.'},
+ {n:'חללית',en:'Rocket',e:'🚀',fire:1,nick:'Legend',story:'אתה אגדה של העיר! חללית אישית לירח ובחזרה.'}];
+function citySVG(i,size){const d=CITYV[Math.max(0,Math.min(CITYV.length-1,i))];const air=i>=15;
+  return `<svg viewBox="0 0 120 84" width="${size}" height="${Math.round(size*84/120)}" aria-hidden="true"><defs><linearGradient id="cyg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset=".45" stop-color="#7a2d8f"/><stop offset="1" stop-color="#1a1230"/></linearGradient></defs><rect width="120" height="84" rx="10" fill="url(#cyg${i})"/><g fill="#1b1430">${[0,1,2,3,4,5].map(k=>`<rect x="${k*20+2}" y="${30+(k*13)%18}" width="16" height="${40-(k*13)%18}"/>`).join('')}</g>${air?'':`<rect y="64" width="120" height="20" fill="#2c2540"/><path d="M0 74 H120" stroke="#ffd23f" stroke-width="2" stroke-dasharray="8 8"/>`}${d.fire?'<text x="12" y="'+(air?46:66)+'" font-size="16">🔥</text>':''}<text x="62" y="${air?50:68}" text-anchor="middle" font-size="${Math.min(44,30+i*.8)}">${d.e}</text></svg>`}
+const cashTotal=()=>{const b=(S.progress&&S.progress.best)||{};let t=0;Object.values(b).forEach(o=>{if(o&&typeof o==='object')Object.values(o).forEach(v=>{if(typeof v==='number')t+=v})});return t*10};
+const FLEETS=()=>{if(THEME()==='city')return CITYV;const ds=THEME()==='desert';const F=ds?DESERT:FLEET;const N=ds?DES_NICK:SEA_NICK;F.forEach((b,k)=>{if(!b.nick)b.nick=N[k]});return F};
+const vehSVG=(i,size)=>THEME()==='city'?citySVG(i,size):THEME()==='desert'?desertSVG(i,size):boatSVG(i,size);
 
 /* ============ FLEET: upgrade the boat every 5 islands finished at 85%+ ============ */
 const FLEET=[
@@ -3052,15 +3163,15 @@ function mallModalHTML(){const M=S.mallModal;if(!M)return '';const s=mallState()
   return wrap(head+tabs+`<div class="stores">${MALL_STORES.map(st=>{const c=s.cps.filter(x=>x.st===st.id).length;return `<button class="store" style="--sc:${st.c}" data-act="mallStore" data-id="${st.id}"><div class="aw"></div><span class="sn" style="color:${st.c}">${esc(st.n)}</span><span class="sx">${c?`🎟️ קופון ₪${COUPON}`:'4 פריטים'}</span></button>`}).join('')}</div>`+close)}
 function isGreat(i){const st=stationsOf(i).filter(x=>x.scored);if(!st.length)return false;const b=S.progress.best[i.id]||{};if(st.some(x=>b[x.k]==null))return false;return st.reduce((n,x)=>n+b[x.k],0)/st.length>=85}
 const fmtMin=m=>m<60?m+' דק׳':Math.floor(m/60)+' שע׳'+(m%60?' ו־'+(m%60)+' דק׳':'');
-const fleetOn=()=>(THEME()==='sea'||THEME()==='desert')&&!!S.profile&&WORLD!=='math';
+const fleetOn=()=>(THEME()==='sea'||THEME()==='desert'||THEME()==='city')&&!!S.profile&&WORLD!=='math';
 /* צי: מתקדמים לפי זמן תרגול כולל באפליקציה (לא מתאפס). כל 10 דקות = שדרוג: 4 פריטי ציוד ואז כלי שייט חדש. התחלה בכלי השלישי (בקשת ההורה 27/11) */
-const FLEET_START=2,STEP_MIN=10,GEAR={sea:['🚩 דגל','🎨 צבע מבריק','🧭 מצפן','🔭 משקפת'],desert:['🎀 אוכף צבעוני','💧 מימייה','🧭 מצפן','🔭 משקפת']};
+const FLEET_START=2,STEP_MIN=10,GEAR={city:['🕶️ משקפי שמש','🧢 כובע מגניב','📻 רדיו חזק','💎 צבע מטאלי'],sea:['🚩 דגל','🎨 צבע מבריק','🧭 מצפן','🔭 משקפת'],desert:['🎀 אוכף צבעוני','💧 מימייה','🧭 מצפן','🔭 משקפת']};
 const useKey=()=>'useMin:'+((S.profile&&S.profile.child)||CHILD);
 function useMin(){return Math.max(+LS.get(useKey(),0)||0,+(S.progress&&S.progress.useMin)||0)}
 function addUseMin(d){if(isParent()||!S.progress)return;const before=useMin();const v=before+d;LS.set(useKey(),v);S.progress.useMin=v;const b=S.progress.fleetBase;if(b!=null&&Math.floor((v-b)/STEP_MIN)>Math.floor((before-b)/STEP_MIN))saveState('progress');else if(v%5===0)saveState('progress')}
 function fleetState(){const F=FLEETS();const P=S.progress||{};const um=useMin();const base=P.fleetBase!=null?P.fleetBase:um;const done=Math.max(0,um-base);
-  const total=FLEET_START*5+Math.floor(done/STEP_MIN);const lv=Math.min(F.length-1,Math.floor(total/5));const inStep=lv>=F.length-1?4:total%5;
-  return {lv,inStep,total,toNext:STEP_MIN-(done%STEP_MIN),gear:(GEAR[THEME()==='desert'?'desert':'sea']).slice(0,inStep)}}
+  const total=(THEME()==='city'?0:FLEET_START)*5+Math.floor(done/STEP_MIN);const lv=Math.min(F.length-1,Math.floor(total/5));const inStep=lv>=F.length-1?4:total%5;
+  return {lv,inStep,total,toNext:STEP_MIN-(done%STEP_MIN),gear:(GEAR[THEME()==='desert'?'desert':THEME()==='city'?'city':'sea']).slice(0,inStep)}}
 function fleetCardHTML(){if(!fleetOn())return '';const f=fleetState();const F=FLEETS();const b=F[f.lv];const ds=THEME()==='desert';const last=f.lv>=F.length-1;
   return `<button class="fleetcard" data-act="fleet">${vehSVG(f.lv,72)}<span class="ft"><b>${esc(fullName(b))} <small style="direction:ltr;display:inline-block">${esc(b.en)}</small></b><span>${last&&f.inStep>=4?(ds?'הגעת לרכב המטורף ביותר! 🏆':'הגעת לספינה הגדולה ביותר! 🏆'):`עוד <b>${f.toNext}</b> דק׳ תרגול ${f.inStep===4?(ds?'לכלי רכיבה חדש':'לכלי שייט חדש'):'לשדרוג הבא'}`}</span>${f.gear.length?`<small>ציוד: ${f.gear.map(g=>g.split(' ')[0]).join(' ')}</small>`:''}<span class="fdots">${[0,1,2,3,4].map(k=>`<i class="${k<f.inStep?'on':''}"></i>`).join('')}</span></span><span class="flv">${f.lv+1}/20</span></button>`}
 function checkFleet(){if(!fleetOn()||isParent()||!S.loaded)return;const p=S.progress;
@@ -3076,14 +3187,19 @@ function boatModalHTML(){const m=S.boatModal;if(!m)return '';
     <p>מתוך אוהל גדול יצא שייח' אל־כַּלִמָאת, שייח' המילים. "כל <b>10 דקות</b> שתתרגלי באפליקציה," הוא אמר, "אתן לך שדרוג: ציוד חדש, ואחרי 4 פריטים כלי רכיבה חזק יותר. ומה שהרווחת נשאר שלך לתמיד."</p>
     <p>20 כלים מחכים לך, מגמל צעיר ועד <b>רכב שטח מפלצתי</b>. ובכל רגע אפשר לפתוח את טבלת האותיות והמספרים בכפתור 🔤 למעלה. מוכנה לרכוב?</p>
     <div class="btns"><button class="btn brass" data-act="bmClose">יאללה, רוכבים! 🐪</button><button class="btn ghost" data-act="fleet">לראות את כל השיירה</button></div></div></div>`;
+  if(m.kind==='intro'&&THEME()==='city')return `<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox"><div class="bpop">${citySVG(0,200)}</div><h3>${kidName()} מגיע לעיר</h3>
+    <p>${kidName()} ירד מהאוטובוס בעיר הגדולה, עם סקייטבורד אחד ותרמיל. השמש שוקעת, השלטים נדלקים, והעיר מחכה.</p>
+    <p>ליד הרמזור חיכה לו <b class="en">Big Boss Words</b>, הבוס של העיר. "יש לי בשבילך משימות," הוא אמר. "על כל <b>10 דקות</b> של תרגול תקבל שדרוג וכסף: ציוד חדש, ואחרי 4 פריטים רכב חדש ו־Respect. ומה שהרווחת נשאר שלך לתמיד."</p>
+    <p>20 רכבים מחכים במוסך, מסקייטבורד ועד <b>חללית</b>. מוכן לצאת למשימה?</p>
+    <div class="btns"><button class="btn brass" data-act="bmClose">יאללה, יוצאים! 🚗</button><button class="btn ghost" data-act="fleet">לראות את המוסך</button></div></div></div>`;
   if(m.kind==='intro')return `<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox"><div class="bpop">${boatSVG(0,200)}</div><h3>${kidName()} והרפסודה הקטנה</h3>
     <p>ביום סוער אחד נסחפה ${kidName()} אל חוף של אי קטן. כל מה שנשאר לה זה רפסודה: כמה בולי עץ, חבל אחד ומפרש מחולצה ישנה.</p>
     <p>על הרציף חיכה לה הקפטן הזקן של הנמל, Captain Words. "יש לי הצעה בשבילך," הוא חייך. "על כל <b>10 דקות</b> שתתרגלי באפליקציה אתן לך שדרוג: ציוד חדש לסירה, ואחרי 4 פריטים כלי שייט גדול יותר. ומה שהרווחת נשאר שלך לתמיד."</p>
     <p>20 כלי שייט מחכים בנמל, מרפסודה ועד ספינת התענוגות הענקית <b class="en">Queen of English</b>. מוכנה להפליג?</p>
     <div class="btns"><button class="btn brass" data-act="bmClose">יאללה, מפליגים! ⛵</button><button class="btn ghost" data-act="fleet">לראות את כל הצי</button></div></div></div>`;
-  if(m.kind==='up'){const b=FLEETS()[m.lv];const ds=THEME()==='desert';return `<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox"><div class="confetti">🎉✨🎊</div><div class="bpop">${vehSVG(m.lv,220)}</div><h3>שדרוג! ${ds?'כלי רכיבה':'כלי שייט'} חדש: ${esc(fullName(b))}</h3><p style="margin:0;color:var(--ink2);text-align:center;direction:ltr">${esc(b.en)} · ${m.lv+1}/20</p><p>${ds?"שייח' אל־כלמאת":'Captain Words'}: "${esc(b.story)}"</p><div class="btns"><button class="btn brass" data-act="bmClose">ממשיכים להפליג!</button></div></div></div>`}
-  if(m.kind==='gear'){const b=FLEETS()[m.lv];return `<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox"><div class="confetti">🎉✨🎊</div><div class="bpop">${vehSVG(m.lv,180)}</div><h3>שדרוג! קיבלת ${esc(m.g||'')}</h3><p style="text-align:center">עוד 10 דקות תרגול טובות, ו${esc(fullName(b))} מקבל${THEME()==='desert'?'':'ת'} עוד ציוד. אחרי 4 פריטים מחכה לך ${THEME()==='desert'?'כלי רכיבה':'כלי שייט'} חדש!</p><div class="btns"><button class="btn brass" data-act="bmClose">יש! ממשיכים ⛵</button><button class="btn ghost" data-act="fleet">לראות את כל הצי</button></div></div></div>`}
-  if(m.kind==='fleet'){const f=fleetState();const ds=THEME()==='desert';return `<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox fleetbox"><h3>${ds?'השיירה':'הצי'} של ${kidName()} · ${f.lv+1}/20</h3><p class="sub" style="margin:0">כל 10 דקות תרגול = שדרוג. 4 פריטי ציוד, ואז ${ds?'כלי רכיבה':'כלי שייט'} חדש. ההתקדמות לא מתאפסת.</p>
+  if(m.kind==='up'){const b=FLEETS()[m.lv];const ds=THEME()==='desert';return `<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox"><div class="confetti">🎉✨🎊</div><div class="bpop">${vehSVG(m.lv,220)}</div><h3>${THEME()==='city'?'RESPECT + · רכב חדש':'שדרוג! '+(ds?'כלי רכיבה':'כלי שייט')+' חדש'}: ${esc(fullName(b))}</h3><p style="margin:0;color:var(--ink2);text-align:center;direction:ltr">${esc(b.en)} · ${m.lv+1}/20</p><p>${ds?"שייח' אל־כלמאת":THEME()==='city'?'Big Boss Words':'Captain Words'}: "${esc(b.story)}"</p><div class="btns"><button class="btn brass" data-act="bmClose">${THEME()==='city'?'יוצאים לנסיעה! 🚗':'ממשיכים להפליג!'}</button></div></div></div>`}
+  if(m.kind==='gear'){const b=FLEETS()[m.lv];return `<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox"><div class="confetti">🎉✨🎊</div><div class="bpop">${vehSVG(m.lv,180)}</div><h3>שדרוג! קיבלת ${esc(m.g||'')}</h3><p style="text-align:center">עוד 10 דקות תרגול טובות, ו${esc(fullName(b))} מקבל${THEME()==='desert'||THEME()==='city'?'':'ת'} עוד ציוד. אחרי 4 פריטים מחכה לך ${THEME()==='desert'?'כלי רכיבה':THEME()==='city'?'רכב':'כלי שייט'} חדש!</p><div class="btns"><button class="btn brass" data-act="bmClose">${THEME()==='city'?'יש! ממשיכים 🚗':'יש! ממשיכים ⛵'}</button><button class="btn ghost" data-act="fleet">${THEME()==='city'?'לראות את המוסך':'לראות את כל הצי'}</button></div></div></div>`}
+  if(m.kind==='fleet'){const f=fleetState();const ds=THEME()==='desert';return `<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox fleetbox"><h3>${ds?'השיירה':THEME()==='city'?'המוסך':'הצי'} של ${kidName()} · ${f.lv+1}/20${THEME()==='city'?` · <span class="cash">$${cashTotal().toLocaleString('en-US')}</span>`:''}</h3><p class="sub" style="margin:0">כל 10 דקות תרגול = שדרוג. 4 פריטי ציוד, ואז ${ds?'כלי רכיבה':THEME()==='city'?'רכב':'כלי שייט'} חדש. ההתקדמות לא מתאפסת.</p>
     <div class="fleetgrid">${FLEETS().map((b,k)=>`<div class="fitem ${k<=f.lv?'own':'lock'} ${k===f.lv?'cur':''}">${vehSVG(k,96)}<b>${k<=f.lv||k===f.lv+1?esc(b.n):'?'}</b>${k<=f.lv||k===f.lv+1?`<small>"${esc(b.nick)}"</small>`:''}<small>${k<=f.lv?'✓ שלך':'עוד '+fmtMin(((k*5)-f.total)*STEP_MIN-(STEP_MIN-f.toNext))}</small></div>`).join('')}</div>
     <div class="btns"><button class="btn brass" data-act="bmClose">סגירה</button></div></div></div>`}
   return ''}
@@ -3093,6 +3209,7 @@ function stopAll(){kRun++;clearTimeout(kTimer);hush();if(kState==='play')kState=
 function inProgress(sc){if(!sc||S.tab!=='map')return false;switch(sc.name){
   case 'game':return sc.idx>0||!!sc.answered||sc.found>0||sc.mistakes>0||sc.next>0;
   case 'spell':return sc.idx>0||sc.built.length>0;
+  case 'write':return sc.idx>0||sc.ink.length>0;
   case 'quiz':case 'sounds':case 'fix':return sc.idx>0||!!sc.answered;
   case 'read2':return sc.idx>0||!!sc.res;
   case 'readtext':return sc.res.some(Boolean)||!!sc.listening;

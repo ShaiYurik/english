@@ -1,5 +1,5 @@
-const CACHE = 'voyage-v81';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './manifest-app.webmanifest', './manifest-gil.webmanifest', './manifest-ariel.webmanifest', './manifest-shaili.webmanifest', './manifest-report.webmanifest', './dict-en-he.json', './icon-shaili-192.png', './icon-shaili-512.png', './icon-ariel-192.png', './icon-ariel-512.png', './manifest-boss.webmanifest', './icon-gil-512.png', './icon-gil-192.png', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'voyage-v82';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './manifest-app.webmanifest', './manifest-gil.webmanifest', './manifest-ariel.webmanifest', './manifest-shaili.webmanifest', './manifest-yonatan.webmanifest', './icon-yonatan-192.png', './icon-yonatan-512.png', './manifest-report.webmanifest', './dict-en-he.json', './icon-shaili-192.png', './icon-shaili-512.png', './icon-ariel-192.png', './icon-ariel-512.png', './manifest-boss.webmanifest', './icon-gil-512.png', './icon-gil-192.png', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
