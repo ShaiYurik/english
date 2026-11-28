@@ -558,7 +558,7 @@ let WORLD=LS.get('world:'+(CHILD||'yuvik'),'en');
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='83';
+const APP_VERSION='84';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -748,7 +748,7 @@ const plainW=w=>LANG()==='ar'?String(w).replace(/[\u064B-\u0652\u0640]/g,'').rep
 const spellable=w=>LANG()==='ar'?(()=>{const p=plainW(w);return p.length>=2&&p.length<=8&&!/\s/.test(String(w).trim())})():/^[a-z]{3,10}$/i.test(w);
 const THEME=()=>WORLD==='ar'?'desert':S.profile&&S.profile.child==='yonatan'?'city':S.profile&&S.profile.child==='gil'?'tennis':S.profile&&S.profile.child==='ariel'?'shop':S.profile&&S.profile.child==='shaili'?'dance':'sea';
 const GENDER_PH=[['את בעננים','אתה בעננים'],['את קוראת','אתה קורא'],['ברוכה הבאה','ברוך הבא'],['כשתסיימי','כשתסיים']];
-const GENDER_W={'קוראת':'קורא','נסי':'נסה','ונסי':'ונסה','לחצי':'לחץ','בחרי':'בחר','מוכנה':'מוכן','אלופה':'אלוף','חשבי':'חשוב','וחשבי':'וחשוב','בואי':'בוא','מצאי':'מצא','צלמי':'צלם','כשתצלמי':'כשתצלם','קראי':'קרא','שמעי':'שמע','ותשמעי':'ותשמע','הקשיבי':'הקשב','כתבי':'כתוב','השלימי':'השלם','דלגי':'דלג','בטוחה':'בטוח','תותחית':'תותח','שתסיימי':'שתסיים','תסגרי':'תסגור','תעברי':'תעבור','תפתחי':'תפתח','תפספסי':'תפספס','שתתרגלי':'שתתרגל','ותקבלי':'ותקבל','שתכבשי':'שתכבוש','הפכי':'הפוך','ושימי':'ושים','השמיטי':'השמט','מסיימת':'מסיים','יכולה':'יכול','מנצחת':'מנצח','קפטנית':'קפטן','גיבורה':'גיבור','תתרגלי':'תתרגל','תצלמי':'תצלם','תלחצי':'תלחץ','תבחרי':'תבחר','תקראי':'תקרא','תכתבי':'תכתוב','תנסי':'תנסה','חזרי':'חזור','שאת':'שאתה'};
+const GENDER_W={'קוראת':'קורא','נסי':'נסה','ונסי':'ונסה','לחצי':'לחץ','בחרי':'בחר','מוכנה':'מוכן','אלופה':'אלוף','חשבי':'חשוב','וחשבי':'וחשוב','בואי':'בוא','מצאי':'מצא','צלמי':'צלם','כשתצלמי':'כשתצלם','קראי':'קרא','שמעי':'שמע','ותשמעי':'ותשמע','הקשיבי':'הקשב','כתבי':'כתוב','השלימי':'השלם','דלגי':'דלג','בטוחה':'בטוח','תותחית':'תותח','שתסיימי':'שתסיים','תסגרי':'תסגור','תעברי':'תעבור','תפתחי':'תפתח','תפספסי':'תפספס','שתתרגלי':'שתתרגל','ותקבלי':'ותקבל','שתכבשי':'שתכבוש','הפכי':'הפוך','ושימי':'ושים','השמיטי':'השמט','מסיימת':'מסיים','יכולה':'יכול','מנצחת':'מנצח','קפטנית':'קפטן','גיבורה':'גיבור','תתרגלי':'תתרגל','תצלמי':'תצלם','תלחצי':'תלחץ','תבחרי':'תבחר','תקראי':'תקרא','תכתבי':'תכתוב','תנסי':'תנסה','חזרי':'חזור','שאת':'שאתה','עשתה':'עשה','שלה':'שלו','אצלה':'אצלו'};
 const GENDER_RE=new RegExp('(^|[^\u05d0-\u05ea])([ושכה]?)('+Object.keys(GENDER_W).map(w=>w.replace(/[?]/g,'\\?')).join('|')+')(?![\u05d0-\u05ea])','g');
 function genderText(t){if(!t||!/[\u05d0-\u05ea]/.test(t))return t;let o=t;GENDER_PH.forEach(([a,b])=>{if(o.includes(a))o=o.split(a).join(b)});return o.replace(GENDER_RE,(m,pre,pf,w)=>pre+pf+GENDER_W[w])}
 function genderFix(root){try{if(!MALE()||!root)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){const p=n.parentNode;if(p&&(p.closest('.en')||p.tagName==='SCRIPT'||p.tagName==='STYLE'))continue;const v=n.nodeValue,g=genderText(v);if(g!==v)n.nodeValue=g}}catch(e){}}
@@ -966,13 +966,13 @@ function bookIslands(){
 }
 function allIslands(){
   if(WORLD==='math')return isYM()?ymxIslands():mathFixedIslands();
-  if(LANG()==='ar'){const list=[...arFixedIslands()];(S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'נווה מדבר חדש',en:l.en||'',topic:l.topic||'מחומר שצילמת',words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'?'he':undefined,mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],created:l.created||''})});return list}
+  if(LANG()==='ar'){const list=[...arFixedIslands()];(S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.notice||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'נווה מדבר חדש',en:l.en||'',topic:l.topic||'מחומר שצילמת',words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'?'he':undefined,mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],created:l.created||''})});return list}
   const book=bookIslands();
   const legacy=!S.profile||S.profile.child==='yuvik';
   const list=book.length?book:legacy?ISLANDS.map(i=>({...i,kind:'base'})):[];
   if(S.classWords.length>=4)list.push({id:'cove',kind:'class',name:'מפרץ המטמון',en:'Treasure Cove',topic:'מילים מהכיתה',words:S.classWords.map(w=>({en:w.en,he:w.he,ex:w.ex||''}))});
   dailyIslands().forEach(x=>list.push(x));
-  (S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'אי חדש',en:l.en||'',topic:l.topic||(l.source==='זום'?'משיעור הזום':'מחומר שצילמת'),words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'||(l.subject&&!/אנגלית|english/i.test(l.subject))?'he':undefined,subject:l.subject||'',terms:l.terms&&typeof l.terms==='object'?l.terms:{},mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],zoomId:l.zoomId||'',zoomDate:l.zoomDate||'',howto:typeof l.howto==='string'?l.howto:'',howtoTitle:l.howtoTitle||'',order:+l.order||0,simple:!!l.simple,write:!!l.write,examOnly:!!l.examOnly,exam:l.exam&&typeof l.exam==='object'?l.exam:null,created:l.created||''})});
+  (S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.notice||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'אי חדש',en:l.en||'',topic:l.topic||(l.source==='זום'?'משיעור הזום':'מחומר שצילמת'),words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'||(l.subject&&!/אנגלית|english/i.test(l.subject))?'he':undefined,subject:l.subject||'',terms:l.terms&&typeof l.terms==='object'?l.terms:{},mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],zoomId:l.zoomId||'',zoomDate:l.zoomDate||'',howto:typeof l.howto==='string'?l.howto:'',howtoTitle:l.howtoTitle||'',order:+l.order||0,simple:!!l.simple,write:!!l.write,examOnly:!!l.examOnly,exam:l.exam&&typeof l.exam==='object'?l.exam:null,created:l.created||''})});
   if(WORLD==='subj')return list.filter(isSubjL);
   if(!SHL())return list.filter(i=>!isSubjL(i));
   return list;
@@ -1235,7 +1235,7 @@ function viewMap(){
   const arch=T.filter(t=>!t.fixed).flatMap(t=>[...t.started,...t.done].map(i=>({i,t}))).filter(x=>x.i.id!==(x.t.active||{}).id);
   const archive=arch.length?`<details class="shelf" ${LS.get('shelfOpen',false)?'open':''}><summary data-act="shelfTog">${TW('arch')} <small>${arch.filter(x=>isDone(x.i)).length} נכבשו · אפשר לחזור ולתרגל</small></summary><div class="shelfl">${arch.map(({i,t})=>`<button class="shelfi" data-act="island" data-id="${esc(i.id)}"><span>${t.ic}</span><span class="en" style="font-family:inherit">${esc(i.name)}</span><b>${isDone(i)?'⭐'.repeat(Math.max(1,islandStars(i.id))):'בתהליך'}</b></button>`).join('')}</div></details>`:'';
   const refb=LANG()==='ar'?`<button class="btn small" data-act="ref" style="justify-self:start">🔤 טבלת אותיות ומספרים</button>`:'';
-  return meterHTML()+fleetCardHTML()+mallCardHTML()+danceCardHTML()+refb+banner+procBannerHTML()+pushCardHTML()+`<section class="map" aria-label="מפת האיים">
+  return meterHTML()+noticeHTML()+fleetCardHTML()+mallCardHTML()+danceCardHTML()+refb+banner+procBannerHTML()+pushCardHTML()+`<section class="map" aria-label="מפת האיים">
     <svg viewBox="0 0 ${W} ${H}" role="group">
       <defs><pattern id="wv" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9 q10 -6 20 0 t20 0" fill="none" stroke="#174260" stroke-width="1.2"/></pattern></defs>
       ${cy?`<defs><linearGradient id="cynight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1747"/><stop offset="1" stop-color="#0e0b18"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#cynight)"/>
@@ -2179,13 +2179,17 @@ function tracksParentHTML(){const T=tracks();if(!T)return '';const al=S.progress
     return `<div class="zitem"><div class="zt"><b>${t.ic} ${t.t}</b><span class="sub">${t.done.length} נכבשו · ${t.queue.length} בתור</span></div>
     ${i?`<span>אי פעיל: <b>${esc(i.name)}</b> · ${r}% מהתחנות עברו${w.days?` · אחרון: לפני ${w.days} ימים`:''}${(S.progress.seen||{})[i.id]||S.progress.best[i.id]?'':' · עוד לא נכנסה'}</span>`:`<span class="sub">${esc(t.none)}</span>`}</div>`}).join('')}
   </section>`}
+/* הודעה מההורה: קובץ JSON בתיקיית השיעורים עם notice {title,text,until,who:'all'|'child'|'viewer'} → כרטיס במפה ובדוח ההורה */
+function noticeHTML(){const today=new Date().toISOString().slice(0,10);const who=isViewer()?'viewer':'child';
+  const L=(S.lessons||[]).filter(l=>l&&l.notice&&l.notice.text&&(!l.notice.until||today<=l.notice.until)&&(!l.notice.who||l.notice.who==='all'||l.notice.who===who)&&!LS.get('noticeSeen:'+l.id,0));
+  return L.map(l=>`<section class="card notice" style="border:2px solid var(--brass);text-align:start"><h2 style="margin:0 0 6px">📣 ${esc(l.notice.title||'הודעה')}</h2>${String(l.notice.text).split('\n').map(t=>t.trim()?`<p style="margin:4px 0">${esc(t)}</p>`:'').join('')}<div class="btns"><button class="btn small" data-act="noticeOk" data-id="${esc(l.id)}">הבנתי 👍</button></div></section>`).join('')}
 function viewerTopHTML(){const n=kidName();const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
   const on=pushOK()&&Notification.permission==='granted'&&LS.get('pushOn',0);
   const push=on?`<p class="maphint" style="text-align:start">🔔 ההתראה היומית פעילה: כל ערב ב־21:00 מגיע סיכום של מה ש${esc(n)} עשתה.</p>`
     :pushOK()?`<button class="newbanner late" data-act="pushOn"><span class="gift">🔔</span><span>התראה יומית ב־21:00<small>סיכום קצר של מה ש${esc(n)} עשתה היום</small></span><span class="go">להפעיל</span></button>`
     :ios&&!STANDALONE?`<section class="card"><h2>📲 כדי לקבל התראה יומית באייפון</h2><ol class="dlist"><li>פותחים את הקישור ב<b>ספארי</b></li><li>לוחצים על כפתור <b>השיתוף</b> ⬆️ ובוחרים <b>"הוספה למסך הבית"</b> ← <b>"הוסף"</b></li><li>פותחים את <b>"דוח ${esc(n)}"</b> מהאייקון החדש, ולוחצים כאן <b>"להפעיל"</b> ← <b>"אישור"</b></li></ol><p class="sub">באייפון התראות עובדות רק מאפליקציה שנוספה למסך הבית.</p></section>`
     :`<p class="maphint" style="text-align:start">🔔 בטלפון הזה אין תמיכה בהתראות.</p>`;
-  return `<div class="ihead"><span class="eyebrow">📊 דוח להורה</span><h2>הדוח של ${esc(n)}</h2><p>הנתונים מתעדכנים מהטלפון שלה בכל פתיחה. כאן רק צופים: שום דבר לא משתנה אצלה.</p></div>${push}`}
+  return `<div class="ihead"><span class="eyebrow">📊 דוח להורה</span><h2>הדוח של ${esc(n)}</h2><p>הנתונים מתעדכנים מהטלפון שלה בכל פתיחה. כאן רק צופים: שום דבר לא משתנה אצלה.</p></div>${noticeHTML()}${push}`}
 function viewParent(){
   const s=S.session;const {pct}=sessSummary(s);
   const all=[s,...S.sessions.filter(x=>x.date!==s.date)].slice(0,14);
@@ -2301,6 +2305,7 @@ document.addEventListener('click',e=>{
       const w=sc.items[sc.idx];if(sc.built.length===plainW(w.en).length){sc.checked=true;sc.ok=sc.built.map(x=>x.ch).join('')===plainW(w.en);
         if(sc.ok){sc.correct++;sfx.ok()}else{sfx.bad();sc.missed.push(w.en)}say(w.en)}
       render();break;}
+    case 'noticeOk':{LS.set('noticeSeen:'+el.dataset.id,1);render();break;}
     case 'wrCheck':wrCheck();break;
     case 'wrUndo':{sc.ink.pop();render();break;}
     case 'wrClear':{sc.ink=[];render();break;}
