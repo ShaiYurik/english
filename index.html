@@ -563,7 +563,7 @@ let WORLD=LS.get('world:'+(CHILD||'yuvik'),'en');
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='85';
+const APP_VERSION='86';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -785,7 +785,7 @@ function applyProfile(){
   const mt2=document.querySelector('.tab[data-tab="map"] .lbl');if(mt2)mt2.textContent=TW('tab');
 }
 function resetChildState(){Object.assign(S,{progress:{unlocked:1,best:{},xp:0},session:newSession(),sessions:[],classWords:[],zoom:[],lessons:[],pendingPhotos:0,scheduleState:null,transcripts:[],screen:{name:'map'},calDay:null,editLesson:null,shots:[]});_trk=null}
-function subjNames(){const me=(S.profile&&S.profile.child)||CHILD;if(me==='shaili')return [];const k='subjs:'+me;if(WORLD!=='ar'&&S.loaded){const a=[...new Set((S.lessons||[]).filter(l=>l&&l.subject&&!/אנגלית|english|עברית/i.test(l.subject)).map(l=>l.subject))];LS.set(k,a);return a}return LS.get(k,[])}
+function subjNames(){const me=(S.profile&&S.profile.child)||CHILD;if(me==='shaili')return [];const k='subjs:'+me;if(WORLD!=='ar'&&S.loaded){const a=[...new Set((S.lessons||[]).filter(l=>l&&l.subject&&!/אנגלית|english/i.test(l.subject)).map(l=>l.subject))];LS.set(k,a);return a}return LS.get(k,[])}
 function worldsOf(){let w=(S.profile&&S.profile.worlds)||[{id:'en',label:'אנגלית'}];if(['gil','yuvik'].includes((S.profile&&S.profile.child)||CHILD)&&!w.some(x=>x.id==='math'))w=[...w,{id:'math',label:'חשבון'}];const sn=subjNames();if(sn.length&&!w.some(x=>x.id==='subj'))w=[...w,{id:'subj',label:sn.join(' · ').replace(/"/g,'״')}];return w}
 function switchWorld(w){if(w===WORLD)return;WORLD=w;LS.set('world:'+(CHILD||'yuvik'),w);if(S.profile)S.profile={...S.profile,world:w};resetChildState();applyProfile();S.loaded=false;render();loadAll()}
 function switchChild(id){if(!isParent()||id===CHILD)return;CHILD=id;LS.set('child',id);WORLD='en';LS.set('world:'+id,'en');const ch=(S.children||[]).find(c=>c.id===id);S.profile={child:id,name:ch?ch.name:id,grade:ch?ch.grade:'',world:'en',worlds:[{id:'en',label:'אנגלית'}],features:{zoom:id==='yuvik',cal:true,camera:true,readtext:true}};LS.set('profile',S.profile);resetChildState();applyProfile();S.loaded=false;render();loadAll()}
@@ -1047,7 +1047,7 @@ function subjTrk(all){const byC=(a,b)=>String(a.created||'').localeCompare(Strin
 /* ---- שי־לי: מסלול לכל מקצוע לפי הנושא שהועלה, ועד שני ריקודים פתוחים בכל מקצוע ---- */
 const SUBJ_IC={'אנגלית':['🇬🇧','#ff6fb5'],'עברית':['📝','#b98cff'],'חשבון':['🔢','#ffcf4a'],'מתמטיקה':['🔢','#ffcf4a'],'מדעים':['🔬','#4fd1c5'],'פיזיקה':['⚛️','#7c9cff'],'לשון':['✍️','#ff9f6b'],'היסטוריה':['🏛️','#f2a93b'],'תנ"ך':['📜','#e8c46a'],'גאוגרפיה':['🌍','#5ab0ff'],'מולדת':['🗺️','#5ab0ff'],'ערבית':['🌙','#ff8a65'],'ספרות':['📚','#ff9fd0'],'אזרחות':['⚖️','#7fb7ff']};
 const SUBJ_LIST=['אנגלית','עברית','חשבון','מדעים','היסטוריה','תנ"ך','גאוגרפיה','ספרות'];
-const isSubjL=i=>i.kind==='lesson'&&!!i.subject&&!/אנגלית|english|עברית/i.test(i.subject);
+const isSubjL=i=>i.kind==='lesson'&&!!i.subject&&!/אנגלית|english/i.test(i.subject);
 const subjOf=i=>i.subject||(i.lang==='he'?'עברית':'אנגלית');
 function subjectTracks(all){const byC=(a,b)=>String(a.created||'').localeCompare(String(b.created||''));const PAL=['#ff6fb5','#b98cff','#4fd1c5','#ffcf4a','#5ab0ff','#f2a93b'];
   const groups={};all.filter(i=>i.kind!=='daily').sort(byC).forEach(i=>{const g=subjOf(i);(groups[g]=groups[g]||[]).push(i)});const out=[];
@@ -1512,7 +1512,7 @@ function buildGame(i,n){
     items.forEach(it=>{if(it.ans!=null)it.a=[it.o.indexOf(it.ans)]});
     return {name:'game',kind:'mc',id:i.id,n,title:g.title,items,idx:0,correct:0,picked:[],answered:false,missed:[]};
   }
-  if(g.kind==='recite')return {name:'recite',id:i.id,n,title:g.title,items:shuffle(g.items.slice()),idx:0,correct:0,missed:[],said:'',res:null,listening:false,kb:false};
+  if(g.kind==='recite')return {name:'recite',id:i.id,n,title:g.title,items:g.items.slice(),idx:0,correct:0,missed:[],said:'',res:null,listening:false,kb:false};
   if(g.kind==='tf')return {name:'game',kind:'tf',id:i.id,n,title:g.title,items:g.items,idx:0,correct:0,answered:false,missed:[]};
   if(g.kind==='sort'){const words=[];g.groups.forEach((gr,gi)=>gr.words.forEach(w=>words.push({w,gi})));return {name:'game',kind:'sort',id:i.id,n,title:g.title,groups:g.groups,items:shuffle(words),idx:0,correct:0,answered:false,missed:[]}}
   if(g.kind==='pairs'){const cards=[];shuffle(g.pairs).slice(0,6).forEach((p,pi)=>{cards.push({t:p[0],p:pi});cards.push({t:p[1],p:pi})});return {name:'game',kind:'pairs',id:i.id,n,title:g.title,cards:shuffle(cards).map((c,k)=>({...c,k,open:false,done:false})),first:null,lock:false,mistakes:0,found:0,total:cards.length/2}}

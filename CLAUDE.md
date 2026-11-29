@@ -31,7 +31,7 @@ If you add or remove a world on purpose, update `EXPECT` in tools/smoke.js in th
 - Yuval (parent 27/11): no memory game (`pairs` hidden via `YUV()`), answers/corrections are read aloud only when she taps. Don't add `pairs` games to her lessons.
 - Fleet (Yuval's boat/caravan, v80): progress by total practice minutes (`progress.useMin`, `fleetBase`, `fleetStep`), 10 min per step, never resets; don't go back to island-based upgrades.
 - Notices (v84): to message a child and/or the parent report app, upload `notice-*.json` {id, notice:{title,text (\n = new paragraph),until:'YYYY-MM-DD',who:'child'|'viewer'|'all'}} to the child's lessons folder. Shown as a 📣 card until dismissed or `until`.
-- Oral memorization (v85): game `{kind:'recite',items:[{pre,q,a}]}` — child answers aloud, compared word by word with `a` exactly as in the source (never rephrase the answers). Yuval: subject 'לשון' (`yuval-lashon-*`).
+- Oral memorization (v85): game `{kind:'recite',items:[{pre,q,a}]}` — child answers aloud, compared word by word with `a` exactly as in the source (never rephrase the answers). Items stay in the source order. Yuval: subject 'עברית' (`yuval-lashon-*`).
 - Gil: everything outside the English world is Hebrew, incl. speech (math islands `lang:'he'`).
 - Conversation lessons (Talking Kids summaries etc.): lesson `source: 'שיחה'` → own track '🗣️ שיחה באנגלית' (all profiles).
 - Parent report app: role `viewer` (server `VIEW_KEY` on a child entry; now only shaili). Read-only: client treats it as parent-like (no writes) and shows only `viewParent` via `viewerTopHTML`. 21:00 daily push to viewer devices (`dailyReminder` → `pushSentV:`), text from server `viewerToday_` via sw.js `todayInfo`.
