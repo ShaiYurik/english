@@ -64,6 +64,7 @@
 .rcmic{display:grid;justify-items:center;gap:4px;margin:6px auto;width:150px;height:150px;border-radius:50%;border:0;font-size:56px;background:linear-gradient(135deg,#ffd76a,#ff9f6b);color:#3a2100;box-shadow:0 8px 22px -8px rgba(0,0,0,.5);place-content:center;font-family:inherit}.rcmic small{font-size:13px;font-weight:700;max-width:120px;line-height:1.2}
 .rcmic.on{animation:rcpulse 1.2s infinite;font-size:22px;font-weight:800;width:auto;height:auto;padding:16px 24px;border-radius:999px}@keyframes rcpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,159,107,.7)}50%{box-shadow:0 0 0 18px rgba(255,159,107,0)}}
 .rclive{text-align:center;font-size:20px;min-height:28px;color:var(--ink2)}
+.plmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.plmodes button{border:2px solid #cfd8e0;background:#fff;color:#33414d;border-radius:14px;padding:8px;font:inherit;font-weight:800;font-size:17px;display:grid}.plmodes button small{font-weight:600;font-size:12px;opacity:.8}.plmodes button[aria-pressed=true]{border-color:#5fd0a0;background:#e3f8ee}.plvoice{display:grid;width:100%;border:0;border-radius:12px;padding:8px;font:inherit;background:#eef3f7;color:#33414d;margin-bottom:6px}.plvoice.on{background:#fff1c9;box-shadow:0 0 0 2px #ffcf4a inset}.plvoice small{font-size:12px}.plcd{font:900 120px/1 sans-serif;text-align:center;color:#ff9f6b;margin:10px 0;animation:rcpulse 1s infinite}.plchips{display:grid;gap:6px;margin:8px 0}.plchip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;color:#1f2a36;border-radius:12px;padding:6px 10px}.plchip .plf{font-size:16px}.plchip .speak{margin-inline-start:auto}.pllog{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.pll{padding:3px 8px;border-radius:999px;font-weight:700;font-size:14px}.pll.g{background:#d6f5e3;color:#15603a}.pll.x{background:#ffd9df;color:#a0213b}.pll.u{background:#eee;color:#666}.plrep{background:#fff;color:#1f2a36;border-radius:14px;padding:10px 12px;margin:8px 0;line-height:1.6}.plrep h3{margin:0}
 .plkb{display:block;width:100%;max-width:420px;margin:6px auto}.plkb .k.w{fill:#fff;stroke:#5b6670;stroke-width:1.5}.plkb .k.b{fill:#222;stroke:#111}.plkb .k.w.t{fill:#ffd76a}.plkb .k.b.t{fill:#e0a400}.plkb .k.hear{stroke:#1e88ff;stroke-width:4}.plkb .k.w.hear:not(.t){fill:#d7e9ff}.plkb .k.b.hear:not(.t){fill:#3d7fd6}.plkb text{direction:ltr;unicode-bidi:plaintext;font:700 11px sans-serif;fill:#55606b;pointer-events:none}.plkb .kl.t{fill:#3a2100}.plkb .kl2{font-size:14px;fill:#3a2100}.plkb .kl3{font-size:10px;fill:#fff}.plf{font:800 24px/1.2 sans-serif;color:#e07b00;background:#fff4d6;border-radius:10px;padding:2px 10px}.plnotes{text-align:center;font-size:20px;font-weight:700;margin:4px 0 8px}.plcard{display:grid;gap:10px}.plcard .pc{background:#fff;color:#1f2a36;border-radius:14px;padding:10px 12px;border-inline-start:5px solid #5fd0a0}.plcard .pc h3{margin:0 0 4px;font-size:19px}.plcard .pc p{margin:4px 0}.plcard .eq{direction:ltr;unicode-bidi:isolate;font:800 20px sans-serif;color:#e07b00}
 .rcres{display:grid;gap:8px}.rcline{font-size:20px;line-height:1.9;color:var(--ink)}.rcline span{padding:1px 5px;border-radius:6px}.rcline .g{background:#d6f5e3;color:#15603a}.rcline .m{background:#ffd9df;color:#a0213b;text-decoration:underline}.rcline .x{background:#eee;color:#777;text-decoration:line-through}
 .wr{display:grid;gap:10px}.wrq{display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:800;color:var(--ink)}
@@ -566,7 +567,7 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='87';
+const APP_VERSION='88';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -1132,6 +1133,7 @@ function render(){
   else if(S.tab==='parent') v.innerHTML=viewParent();
   else{
     const sc=S.screen;
+    if(typeof PV!=='undefined'&&PV.rec&&(!sc||sc.name!=='play'))plVoiceOff();
     const map={play:viewPlay,recite:viewRecite,write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
     v.innerHTML=(map[sc.name]||viewMap)();
   }
@@ -1515,7 +1517,7 @@ function buildGame(i,n){
     items.forEach(it=>{if(it.ans!=null)it.a=[it.o.indexOf(it.ans)]});
     return {name:'game',kind:'mc',id:i.id,n,title:g.title,items,idx:0,correct:0,picked:[],answered:false,missed:[]};
   }
-  if(g.kind==='play')return {name:'play',id:i.id,n,title:g.title,items:g.items.map(it=>({...it,m:(it.notes||[]).map(plNote).filter(x=>x!=null)})),idx:0,correct:0,got:[],missed:[],res:null,listening:false,self:false};
+  if(g.kind==='play')return {name:'play',id:i.id,n,title:g.title,items:g.items.map(it=>({...it,m:(it.notes||[]).map(plNote).filter(x=>x!=null)})),idx:0,correct:0,got:[],missed:[],res:null,self:false,mode:'live',phase:'idle',voice:!!LS.get('plVoice',false),log:[],report:null};
   if(g.kind==='recite')return {name:'recite',id:i.id,n,title:g.title,items:g.items.slice(),idx:0,correct:0,missed:[],said:'',res:null,listening:false,kb:false};
   if(g.kind==='tf')return {name:'game',kind:'tf',id:i.id,n,title:g.title,items:g.items,idx:0,correct:0,answered:false,missed:[]};
   if(g.kind==='sort'){const words=[];g.groups.forEach((gr,gi)=>gr.words.forEach(w=>words.push({w,gi})));return {name:'game',kind:'sort',id:i.id,n,title:g.title,groups:g.groups,items:shuffle(words),idx:0,correct:0,answered:false,missed:[]}}
@@ -1692,38 +1694,109 @@ function plDetect(acc,binHz){const sal={};let top=0;
   const H=[[12,.55],[19,.4],[24,.3],[28,.3],[31,.2],[34,.15],[36,.15]];
   for(let m=45;m<=88;m++){if(!sal[m])continue;H.forEach(([d,c])=>{if(sal[m+d]!=null)sal[m+d]=Math.max(0,sal[m+d]-sal[m]*c*1.6)})}
   const pc=Array(12).fill(0);for(let m=45;m<=88;m++)pc[m%12]=Math.max(pc[m%12],sal[m]);const mx=Math.max(...pc)||1;return {pc:pc.map(x=>x/mx),top}}
-function plJudge(sc,pcE){const q=sc.items[sc.idx],want=[...new Set(q.m.map(m=>(m%12+12)%12))];
+function plEval(q,pcE){const want=[...new Set(q.m.map(m=>(m%12+12)%12))];
   const heard=pcE.map((x,k)=>x>=.3?k:-1).filter(k=>k>=0);const missing=want.filter(p=>pcE[p]<.2),extra=heard.filter(p=>!want.includes(p)&&pcE[p]>=.42);
-  const ok=!missing.length&&!extra.length;const fix=[];
-  missing.forEach(p=>{const near=extra.find(e=>Math.abs(e-p)===1||Math.abs(e-p)===11);if(near!=null){const up=(p-near+12)%12===1;fix.push(`ניגנת ${plName(near)} במקום ${plName(p)}. צריך <b>חצי טון ${up?'למעלה (\u2066+1\u2069)':'למטה (\u2066−1\u2069)'}</b>: הקליד הצמוד ${up?'מימין':'משמאל'}.`);extra.splice(extra.indexOf(near),1)}
-    else fix.push(`לא שמעתי את ${plName(p)}. צריך ללחוץ גם עליו.`)});
-  extra.forEach(p=>fix.push(`שמעתי גם ${plName(p)}, והוא לא שייך כאן.`));
-  sc.res={ok,heard,fix};if(ok){if(!sc.got.includes(sc.idx)){sc.got.push(sc.idx);sc.correct++}sfx.ok()}else{sfx.bad();if(!sc.missed.includes(q.name))sc.missed.push(q.name)}render()}
-async function plListen(){const sc=S.screen;const c=ac();if(!c||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){sc.self=true;toast('בטלפון הזה אין גישה למיקרופון. בודקים לבד');render();return}
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){sc.self=true;toast('אין הרשאה למיקרופון. אפשר לבדוק לבד');render();return}
+  const ok=!missing.length&&!extra.length;const fix=[],spk=[];
+  missing.forEach(p=>{const near=extra.find(e=>Math.abs(e-p)===1||Math.abs(e-p)===11);if(near!=null){const up=(p-near+12)%12===1;fix.push(`ניגנת ${plName(near)} במקום ${plName(p)}. צריך <b>חצי טון ${up?'למעלה (⁦+1⁩)':'למטה (⁦−1⁩)'}</b>: הקליד הצמוד ${up?'מימין':'משמאל'}.`);spk.push(`ניגנת ${PL_HE[near].replace('#',' דיאז')} במקום ${PL_HE[p].replace('#',' דיאז')}`);extra.splice(extra.indexOf(near),1)}
+    else{fix.push(`לא שמעתי את ${plName(p)}. צריך ללחוץ גם עליו.`);spk.push(`חסר ${PL_HE[p].replace('#',' דיאז')}`)}});
+  extra.forEach(p=>{fix.push(`שמעתי גם ${plName(p)}, והוא לא שייך כאן.`);spk.push(`יש גם ${PL_HE[p].replace('#',' דיאז')} מיותר`)});
+  return {ok,heard,fix,spk}}
+function plJudge(sc,pcE){const q=sc.items[sc.idx];const r=plEval(q,pcE);sc.res=r;sc.phase='result';
+  if(r.ok){if(!sc.got.includes(sc.idx)){sc.got.push(sc.idx);sc.correct++}sfx.ok()}else{sfx.bad();if(!sc.missed.includes(q.name))sc.missed.push(q.name)}
+  render();if(sc.mode==='live')plLiveAfter(sc)}
+/* 🗣️ שליטה בקול: "התחל" / "עצור" / "שוב" / "הבא" */
+var PV={rec:null,mute:0,last:0};
+function plSay(sc,t){if(!sc.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=.95;if(heVoice)u.voice=heVoice;PV.mute=Date.now()+600+t.length*90;u.onend=()=>{PV.mute=Date.now()+500};speechSynthesis.speak(u)}catch(e){}}
+function plCmd(t){const w=heTok(t);const has=re=>w.some(x=>re.test(x));
+  if(has(/^(התחל|תתחיל|תתחילי|להתחיל|מתחילה|מתחיל|סטארט|start)$/))return 'start';
+  if(has(/^(עצור|תעצור|תעצרי|לעצור|סטופ|stop|די|תפסיק|תפסיקי|להפסיק|סיימתי|סוף)$/))return 'stop';
+  if(has(/^(הבא|הבאה|הלאה|next)$/))return 'next';if(has(/^(שוב|דוגמה|דוגמא|תשמיע|תשמיעי)$/))return 'again';return null}
+function plVoiceOn(sc){if(!SRClass){sc.voice=false;toast('בטלפון הזה אין זיהוי דיבור. משתמשים בכפתורים');render();return}
+  if(PV.rec)return;try{const r=new SRClass();r.lang='he-IL';r.continuous=true;r.interimResults=true;PV.rec=r;
+    r.onresult=e=>{if(S.screen!==sc){plVoiceOff();return}if(Date.now()<PV.mute||(window.speechSynthesis&&speechSynthesis.speaking))return;for(let k=e.resultIndex;k<e.results.length;k++){const c=plCmd(e.results[k][0].transcript);if(c&&Date.now()-PV.last>1500){PV.last=Date.now();plDo(S.screen,c);break}}};
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){sc.voice=false;LS.set('plVoice',false);toast('אין הרשאה למיקרופון לזיהוי דיבור');render()}};
+    r.onend=()=>{PV.rec=null;if(S.screen===sc&&sc.voice)setTimeout(()=>{if(S.screen===sc&&sc.voice)plVoiceOn(sc)},250)};
+    r.start()}catch(e){PV.rec=null}}
+function plVoiceOff(){const r=PV.rec;PV.rec=null;try{r&&r.abort()}catch(e){}}
+function plDo(sc,c){if(!sc||sc.name!=='play')return;
+  if(c==='start'&&(sc.phase==='idle'||sc.phase==='result'||sc.phase==='report'))plCountdown(sc);
+  else if(c==='stop'&&(sc.phase==='listen'||sc.phase==='count'))plStopNow(sc);
+  else if(c==='again'&&sc.phase!=='listen'){const q=sc.items[sc.idx];if(q&&sc.mode==='live')plPlay(q.m,false)}
+  else if(c==='next'&&sc.mode==='live'&&sc.phase!=='listen')plNextStep(sc)}
+/* ספירה לאחור 3‑2‑1, ואז מקשיבים (אפשר להתחיל לנגן מתי שרוצים) */
+function plCountdown(sc){if(sc.mode==='live')sc.res=null;if(sc.mode==='practice'){sc.log=[];sc.report=null}sc.phase='count';sc.cd=3;render();tone(660,0,.15,'sine',.12);
+  const step=()=>{if(S.screen!==sc||sc.phase!=='count')return;sc.cd--;if(sc.cd>0){tone(660,0,.15,'sine',.12);render();setTimeout(step,1000)}else{tone(990,0,.3,'sine',.14);setTimeout(()=>plListen2(sc),250)}};setTimeout(step,1000)}
+function plStopNow(sc){if(sc.phase==='count'){sc.phase='idle';render();return}sc._stop=true}
+async function plListen2(sc){const c=ac();if(!c||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){sc.self=true;sc.phase='idle';toast('אין גישה למיקרופון. בודקים לבד');render();return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){sc.self=true;sc.phase='idle';toast('אין הרשאה למיקרופון. אפשר לבדוק לבד');render();return}
+  if(S.screen!==sc){stream.getTracks().forEach(t=>t.stop());return}
   const src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;src.connect(an);
-  const buf=new Float32Array(an.frequencyBinCount),acc=new Float32Array(buf.length),binHz=c.sampleRate/an.fftSize;let fr=0,loud=0;const t0=performance.now();
-  sc.listening=true;sc.res=null;render();
-  const end=()=>{try{stream.getTracks().forEach(t=>t.stop());src.disconnect()}catch(e){}S._plStop=null;if(S.screen!==sc)return;sc.listening=false;
-    if(loud<4){toast('לא שמעתי נגינה. מנגנים קרוב לטלפון');render();return}plJudge(sc,plDetect(acc,binHz).pc)};
-  S._plStop=()=>{sc.listening=false};
-  const tick=()=>{if(S.screen!==sc||!sc.listening){end();return}an.getFloatFrequencyData(buf);let pk=-200;
-    for(let k=0;k<buf.length;k++){const d=buf[k];if(d>pk&&k*binHz>80&&k*binHz<1500)pk=d}
-    if(pk>-62){loud++;for(let k=0;k<buf.length;k++)acc[k]+=Math.pow(10,buf[k]/20)}fr++;
-    if(fr%8===0&&loud){const r=plDetect(acc,binHz);document.querySelectorAll('.plgame .plkb .k').forEach(el=>el.classList.toggle('hear',r.pc[+el.dataset.pc]>=.3))}
-    if(performance.now()-t0>7000){sc.listening=false;end();return}requestAnimationFrame(tick)};
+  const buf=new Float32Array(an.frequencyBinCount),binHz=c.sampleRate/an.fftSize,lo=Math.floor(80/binHz),hi=Math.ceil(1500/binHz);
+  sc.phase='listen';sc._stop=false;sc.t0=Date.now();render();
+  const live=sc.mode==='live';let acc=new Float32Array(buf.length),started=0,loudN=0,silent=0,peakE=0,fr=0,Eh=[],seg=null;
+  const close=()=>{try{stream.getTracks().forEach(t=>t.stop());src.disconnect()}catch(e){}};
+  const segEnd=()=>{if(seg&&seg.n>=5){const r=plDetect(seg.acc,binHz);plSeg(sc,r.pc)}seg=null};
+  const tick=()=>{if(S.screen!==sc){close();return}
+    if(sc._stop){close();if(live){if(started)plJudge(sc,plDetect(acc,binHz).pc);else{sc.phase='idle';render()}}else{segEnd();plReport(sc)}return}
+    an.getFloatFrequencyData(buf);let pk=-200,E=0;const lin=new Float32Array(buf.length);
+    for(let k=0;k<buf.length;k++){const v=Math.pow(10,buf[k]/20);lin[k]=v;if(k>=lo&&k<=hi){E+=v;if(buf[k]>pk)pk=buf[k]}}
+    const loud=pk>-62;fr++;
+    if(live){if(loud){if(!started)started=Date.now();loudN++;silent=0;peakE=Math.max(peakE,E);for(let k=0;k<lin.length;k++)acc[k]+=lin[k]}else if(started)silent++;
+      if(fr%8===0&&loudN)plHearKeys(plDetect(acc,binHz).pc);
+      const el=started?Date.now()-started:0;
+      if(started&&(silent>45||el>7000||(el>2600&&E<peakE*.25))){close();plJudge(sc,plDetect(acc,binHz).pc);return}
+      if(!started&&Date.now()-sc.t0>30000){close();sc.phase='idle';toast('לא שמעתי נגינה. לוחצים שוב על התחל');render();return}}
+    else{const mn=Eh.length?Math.min(...Eh):E;Eh.push(E);if(Eh.length>8)Eh.shift();
+      if(loud&&(!seg||(E>mn*2.2&&seg.n>28))){segEnd();seg={acc:new Float32Array(buf.length),n:0}}
+      if(seg){if(loud){seg.n++;silent=0;for(let k=0;k<lin.length;k++)seg.acc[k]+=lin[k]}else if(++silent>18)segEnd()}
+      if(fr%8===0&&seg)plHearKeys(plDetect(seg.acc,binHz).pc);
+      if(fr%30===0){const t=document.getElementById('plTime');if(t){const s=Math.floor((Date.now()-sc.t0)/1000);t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
+      if(Date.now()-sc.t0>10*60000){sc._stop=true}}
+    requestAnimationFrame(tick)};
   requestAnimationFrame(tick)}
-function viewPlay(){const sc=S.screen;const i=islandById(sc.id);const q=sc.items[sc.idx];const r=sc.res;
-  const body=r?`<div class="rcres"><p class="fb ${r.ok?'ok':'bad'}">${r.ok?praiseOf(sc)+' נשמע בדיוק נכון 🎹':'כמעט! בואי נתקן:'}</p>
+function plHearKeys(pc){document.querySelectorAll('.plgame .plkb .k').forEach(el=>el.classList.toggle('hear',pc[+el.dataset.pc]>=.3))}
+/* תרגול חופשי: כל אקורד/תו שנוגן משויך לשלב הכי דומה, ובסוף מקבלים הערות */
+function plSeg(sc,pc){const set=pc.map((x,k)=>x>=.35?k:-1).filter(k=>k>=0);if(!set.length)return;
+  let best=-1,bs=0;sc.items.forEach((q,k)=>{const w=[...new Set(q.m.map(m=>(m%12+12)%12))];const inter=w.filter(p=>set.includes(p)).length;const j=inter/new Set([...w,...set]).size;if(j>bs){bs=j;best=k}});
+  const e=best>=0&&bs>=.34?{k:best,...plEval(sc.items[best],pc)}:{k:-1,heard:set};sc.log.push(e);
+  const el=document.getElementById('plLog');if(el)el.innerHTML=plLogHTML(sc)}
+function plLogHTML(sc){return sc.log.slice(-8).map(e=>e.k<0?`<span class="pll u">❔ ${e.heard.map(p=>PL_L[p]).join('+')}</span>`:`<span class="pll ${e.ok?'g':'x'}">${e.ok?'✅':'❌'} ${esc(sc.items[e.k].name.split('·')[0].trim())}</span>`).join('')}
+function plReport(sc){const L=sc.log,mins=Math.max(1,Math.round((Date.now()-sc.t0)/60000));const per=sc.items.map((q,k)=>{const a=L.filter(e=>e.k===k);return {q,n:a.length,ok:a.filter(e=>e.ok).length,fix:a.filter(e=>!e.ok).flatMap(e=>e.fix)}});
+  const notes=[];per.forEach(p=>{if(!p.n)return;if(p.ok===p.n)notes.push(`✅ <b>${esc(p.q.name)}</b>: ${p.n===1?'נוגן נכון':'כל '+p.n+' הפעמים נכון'}. מעולה!`);
+    else{const cnt={};p.fix.forEach(f=>cnt[f]=(cnt[f]||0)+1);const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];notes.push(`🔧 <b>${esc(p.q.name)}</b>: ${p.ok} מתוך ${p.n} נכון. הטעות שחזרה: ${top}${p.q.tip?`<br><span class="sub">💡 ${esc(p.q.tip)}</span>`:''}`)}});
+  const miss=per.filter(p=>!p.n).map(p=>esc(p.q.name));if(miss.length)notes.push(`🎯 עוד לא ניגנת: ${miss.join(', ')}. כדאי לנסות גם ${miss.length>1?'אותם':'אותו'}.`);
+  const unk=L.filter(e=>e.k<0).length;if(unk)notes.push(`❔ ${unk} צלילים לא דמו לאף שלב באי. אם ניגנת משהו אחר, זה בסדר.`);
+  if(!L.length)notes.push('לא שמעתי נגינה בסשן הזה. מנגנים קרוב לטלפון 🎹');
+  per.forEach((p,k)=>{if(p.ok&&!sc.got.includes(k)){sc.got.push(k);sc.correct++}});
+  sc.report={mins,total:L.length,ok:L.filter(e=>e.ok).length,notes};sc.phase='report';sfx.ok();render();
+  if(sc.voice)plSay(sc,L.length?`סיימנו. ניגנת ${L.length} פעמים, ${sc.report.ok} נכון. ההערות על המסך.`:'לא שמעתי נגינה')}
+/* לייב: מובילים צעד אחר צעד */
+function plLiveAfter(sc){const r=sc.res;if(r.ok){plSay(sc,sc.idx<sc.items.length-1?'מצוין! עוברים לשלב הבא':'מצוין! סיימת את כל השלבים');setTimeout(()=>{if(S.screen===sc&&sc.phase==='result'&&sc.res===r)plNextStep(sc)},2600)}
+  else plSay(sc,'כמעט. '+r.spk.slice(0,2).join('. ')+'. אפשר לנסות שוב')}
+function plNextStep(sc){if(sc.idx<sc.items.length-1){sc.idx++;sc.res=null;sc.phase='idle';render();plIntro(sc)}else gameDone(sc,sc.correct,sc.items.length,sc.missed)}
+function plIntro(sc){const q=sc.items[sc.idx];if(sc.mode!=='live')return;const t=`שלב ${sc.idx+1}: ${q.name.split('·').pop().trim()}. ${q.m.length>1?'שלושה תווים ביחד.':''} הקשיבי`;plSay(sc,t);setTimeout(()=>{if(S.screen===sc&&sc.phase==='idle')plPlay(q.m,false)},sc.voice?2600:200)}
+function plBigBtn(sc){if(sc.phase==='count')return `<div class="plcd">${sc.cd}</div><p class="sub" style="text-align:center">מתכוננים… אחרי הספירה מנגנים מתי שרוצים</p><div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="plStop">ביטול</button></div>`;
+  if(sc.phase==='listen')return `<div class="rcmic on">👂 מקשיבה…${sc.mode==='practice'?' <span id="plTime">0:00</span>':''}</div>${sc.mode==='practice'?'<div class="pllog" id="plLog">'+plLogHTML(sc)+'</div>':'<p class="sub" style="text-align:center">הקלידים שאני שומעת נצבעים בכחול</p>'}<div class="btns" style="justify-content:center"><button class="btn brass" data-act="plStop">⏹️ ${sc.mode==='practice'?'עצור וקבל הערות':'עצור'}</button></div>`;
+  if(sc.self)return `<p class="sub" style="text-align:center">מקשיבים לדוגמה, מנגנים, ומשווים בעצמך:</p><div class="btns" style="justify-content:center"><button class="btn brass small" data-act="plSelf" data-v="1">✅ נשמע אותו דבר</button><button class="btn ghost small" data-act="plSelf" data-v="0">❌ עוד לא</button></div>`;
+  return `<button class="rcmic" data-act="plGo">▶️<small>${sc.mode==='practice'?'התחל סשן תרגול':'התחל'}${sc.voice?' · או אומרים "התחל"':''}</small></button>`}
+function viewPlay(){const sc=S.screen;if(sc.voice&&!PV.rec)setTimeout(()=>{if(S.screen===sc&&sc.voice)plVoiceOn(sc)},50);const i=islandById(sc.id);const q=sc.items[sc.idx];const r=sc.res;
+  const modes=`<div class="plmodes"><button data-act="plMode" data-v="live" aria-pressed="${sc.mode==='live'}">🎯 לייב<small>צעד אחר צעד</small></button><button data-act="plMode" data-v="practice" aria-pressed="${sc.mode==='practice'}">🎹 תרגול<small>חופשי, הערות בסוף</small></button></div>
+    <button class="plvoice${sc.voice?' on':''}" data-act="plVoice">🗣️ שליטה בקול: <b>${sc.voice?'פועלת':'כבויה'}</b>${sc.voice?'<small>"התחל" · "עצור"'+(sc.mode==='live'?' · "שוב" · "הבא"':'')+'</small>':''}</button>`;
+  const busy=sc.phase==='count'||sc.phase==='listen';
+  if(sc.mode==='practice'){const rep=sc.report;
+    return gameHead({...sc,title:'🎹 תרגול חופשי'},i,sc.items.length,sc.got.length)+`<div class="plgame">${busy?'':modes}
+      ${rep&&sc.phase==='report'?`<div class="plrep"><h3>📝 הערות מהסשן</h3><p class="sub">${rep.mins} דק׳ · ${rep.total} ניסיונות · ${rep.ok} נכונים</p>${rep.notes.map(n=>`<p>${n}</p>`).join('')}</div>
+        <div class="btns" style="justify-content:center"><button class="btn ghost" data-act="plGo">🎹 סשן חדש</button><button class="btn brass" data-act="plFinish">סיום</button></div>`
+      :`<p class="sub" style="text-align:center">מנגנים מה שרוצים מהאי, בכל סדר וכמה פעמים שרוצים. בסוף מקבלים הערות.</p>
+        ${busy?plKeys([]):`<div class="plchips">${sc.items.map(x=>`<div class="plchip"><b>${esc(x.name)}</b>${x.f?` <span class="plf" dir="ltr">${esc(x.f)}</span>`:''}<span>${x.m.map(m=>plName((m%12+12)%12)).join(' · ')}</span><button class="speak" data-act="plHearX" data-k="${sc.items.indexOf(x)}" aria-label="השמע">🔊</button></div>`).join('')}</div>`}
+        ${plBigBtn(sc)}`}</div></section>`}
+  const body=r&&sc.phase==='result'?`<div class="rcres"><p class="fb ${r.ok?'ok':'bad'}">${r.ok?praiseOf(sc)+' נשמע בדיוק נכון 🎹':'כמעט! בואי נתקן:'}</p>
       ${r.heard.length?`<p class="rcline"><b>מה שמעתי:</b> ${r.heard.map(plName).join(' · ')}</p>`:''}${r.fix.map(x=>`<p class="rcline">${x}</p>`).join('')}
       ${r.ok?'':q.tip?`<p class="sub">💡 ${esc(q.tip)}</p>`:''}</div>
-    <div class="btns" style="justify-content:center"><button class="btn ghost" data-act="plAgain">לנגן שוב 🎹</button><button class="btn brass" data-act="plNext">${sc.idx===sc.items.length-1?'לתוצאות':'הבא'}</button></div>`
-    :sc.listening?`<div class="rcmic on">👂 מקשיבה… מנגנים עכשיו</div><p class="sub" style="text-align:center">הקלידים שאני שומעת נצבעים בכחול</p><div class="btns" style="justify-content:center"><button class="btn brass" data-act="plStop">סיימתי ✓</button></div>`
-    :sc.self?`<p class="sub" style="text-align:center">מקשיבים לדוגמה, מנגנים, ומשווים בעצמך:</p><div class="btns" style="justify-content:center"><button class="btn brass small" data-act="plSelf" data-v="1">✅ נשמע אותו דבר</button><button class="btn ghost small" data-act="plSelf" data-v="0">❌ עוד לא</button></div>`
-    :`<button class="rcmic" data-act="plMic">🎹<small>לוחצים ומנגנים בפסנתר</small></button>`;
-  return gameHead(sc,i,sc.items.length,sc.idx)+`<div class="plgame"><div class="rcq"><b>${esc(q.name)}</b>${q.f?`<span class="plf" dir="ltr">${esc(q.f)}</span>`:''}${q.d?`<span class="sub">${esc(q.d)}</span>`:''}</div>
-    ${plKeys(q.m)}<p class="plnotes">${[...q.m].map(m=>plName((m%12+12)%12)).join(' · ')}</p>
-    ${sc.listening?'':`<div class="btns" style="justify-content:center"><button class="btn ghost" data-act="plHear">🔊 איך זה נשמע</button>${q.m.length>1?'<button class="btn ghost" data-act="plArp">🎵 תו אחרי תו</button>':''}</div>`}
+    <div class="btns" style="justify-content:center"><button class="btn ghost" data-act="plGo">לנגן שוב 🎹</button><button class="btn brass" data-act="plNext">${sc.idx===sc.items.length-1?'לתוצאות':'לשלב הבא'}</button></div>`:plBigBtn(sc);
+  return gameHead({...sc,title:'🎯 לייב · שלב '+(sc.idx+1)+' מתוך '+sc.items.length},i,sc.items.length,sc.idx)+`<div class="plgame">${busy?'':modes}<div class="rcq"><b>${esc(q.name)}</b>${q.f?`<span class="plf" dir="ltr">${esc(q.f)}</span>`:''}</div>
+    ${plKeys(q.m)}<p class="plnotes">${q.m.map(m=>plName((m%12+12)%12)).join(' · ')}</p>
+    ${busy?'':`<div class="btns" style="justify-content:center"><button class="btn ghost" data-act="plHear">🔊 איך זה נשמע</button>${q.m.length>1?'<button class="btn ghost" data-act="plArp">🎵 תו אחרי תו</button>':''}</div>`}
     ${body}</div></section>`}
 /* ✍️ כתיבה באצבע: ציור על המסך, זיהוי כתב יד (Google Input Tools), ואם אין חיבור: בדיקה עצמית */
 const wrNorm=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,'');
@@ -2397,13 +2470,16 @@ document.addEventListener('click',e=>{
         if(sc.ok){sc.correct++;sfx.ok()}else{sfx.bad();sc.missed.push(w.en)}say(w.en)}
       render();break;}
     case 'noticeOk':{LS.set('noticeSeen:'+el.dataset.id,1);render();break;}
-    case 'plMic':plListen();break;
-    case 'plStop':{S._plStop&&S._plStop();break;}
+    case 'plGo':plCountdown(sc);break;
+    case 'plStop':plStopNow(sc);break;
     case 'plHear':plPlay(sc.items[sc.idx].m,false);break;
     case 'plArp':plPlay(sc.items[sc.idx].m,true);break;
-    case 'plAgain':{sc.res=null;render();break;}
-    case 'plSelf':{const ok=el.dataset.v==='1';sc.res={ok,heard:[],fix:ok?[]:['מקשיבים שוב לדוגמה ומנסים עוד פעם 🎹']};if(ok){if(!sc.got.includes(sc.idx)){sc.got.push(sc.idx);sc.correct++}sfx.ok()}else{sfx.bad();const q=sc.items[sc.idx];if(!sc.missed.includes(q.name))sc.missed.push(q.name)}render();break;}
-    case 'plNext':{if(sc.idx<sc.items.length-1){sc.idx++;sc.res=null;render()}else gameDone(sc,sc.correct,sc.items.length,sc.missed);break;}
+    case 'plHearX':plPlay(sc.items[+el.dataset.k].m,false);break;
+    case 'plMode':{if(sc.phase==='count'||sc.phase==='listen')break;sc.mode=el.dataset.v;sc.res=null;sc.report=null;sc.phase='idle';render();if(sc.mode==='live'&&sc.voice)plIntro(sc);break;}
+    case 'plVoice':{sc.voice=!sc.voice;LS.set('plVoice',sc.voice);if(sc.voice){plVoiceOn(sc);toast('אומרים "התחל" כדי להתחיל ו"עצור" כדי לסיים')}else plVoiceOff();render();break;}
+    case 'plSelf':{const ok=el.dataset.v==='1';sc.res={ok,heard:[],fix:ok?[]:['מקשיבים שוב לדוגמה ומנסים עוד פעם 🎹'],spk:[]};sc.phase='result';if(ok){if(!sc.got.includes(sc.idx)){sc.got.push(sc.idx);sc.correct++}sfx.ok()}else{sfx.bad();const q=sc.items[sc.idx];if(!sc.missed.includes(q.name))sc.missed.push(q.name)}render();break;}
+    case 'plNext':plNextStep(sc);break;
+    case 'plFinish':gameDone(sc,sc.got.length,sc.items.length,sc.missed);break;
     case 'rcMic':rcListen();break;
     case 'rcStop':{try{S._rec&&S._rec.stop()}catch(e){}break;}
     case 'rcKb':{sc.kb=!sc.kb;render();setTimeout(()=>{const x=document.getElementById('rcIn');if(x)x.focus()},50);break;}
