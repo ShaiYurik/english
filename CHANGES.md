@@ -1,5 +1,6 @@
 # Changes
 
+- v89 (29/11): piano: 'סשן חדש' returns to the start screen (no auto countdown); voice commands matched by substring + alternatives, on-screen status of what the recognizer heard (also while listening), tap to restart if the phone stopped it; shorter self-speech mute.
 - v88 (29/11): piano `play` game: modes 🎯 live (guided step by step, spoken feedback when voice is on) and 🎹 practice (free session, chord segmentation, comments at the end); 🗣️ voice control (התחל/עצור/שוב/הבא, LS `plVoice`); 3-2-1 countdown before listening.
 - v87 (29/11): each subject is its own world tab (`subj:<name>`, `SUBJ`/`curSubj()`); new game `play` (piano: listen to the example, play, mic note detection with correction); Yuval subject 'נגינה'.
 - v86 (2026-11-29): subject 'עברית' now also gets its own track in the subject tab (non-Shai-Li); `recite` items keep the source order (no shuffle). Yuval: "מבדק בקיאות 1" moved to subject עברית, exact page order and headings.
