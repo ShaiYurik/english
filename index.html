@@ -60,6 +60,11 @@
 .mpass.fail{border-color:#ff3b6b}.mpass.fail b{color:#ff3b6b}
 @keyframes mpop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 .cash{font-weight:900;color:#5cff9d;direction:ltr;display:inline-block;text-shadow:1px 1px 0 #000}
+.rcq{display:grid;justify-items:center;gap:6px;text-align:center;margin:10px 0 14px}.rcq b{font-size:30px;line-height:1.3;color:var(--ink)}.rcq .speak{margin:0}
+.rcmic{display:grid;justify-items:center;gap:4px;margin:6px auto;width:150px;height:150px;border-radius:50%;border:0;font-size:56px;background:linear-gradient(135deg,#ffd76a,#ff9f6b);color:#3a2100;box-shadow:0 8px 22px -8px rgba(0,0,0,.5);place-content:center;font-family:inherit}.rcmic small{font-size:13px;font-weight:700;max-width:120px;line-height:1.2}
+.rcmic.on{animation:rcpulse 1.2s infinite;font-size:22px;font-weight:800;width:auto;height:auto;padding:16px 24px;border-radius:999px}@keyframes rcpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,159,107,.7)}50%{box-shadow:0 0 0 18px rgba(255,159,107,0)}}
+.rclive{text-align:center;font-size:20px;min-height:28px;color:var(--ink2)}
+.rcres{display:grid;gap:8px}.rcline{font-size:20px;line-height:1.9;color:var(--ink)}.rcline span{padding:1px 5px;border-radius:6px}.rcline .g{background:#d6f5e3;color:#15603a}.rcline .m{background:#ffd9df;color:#a0213b;text-decoration:underline}.rcline .x{background:#eee;color:#777;text-decoration:line-through}
 .wr{display:grid;gap:10px}.wrq{display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:800;color:var(--ink)}
 .wrpad{position:relative;background:#fffef8;border-radius:14px;border:2px solid var(--ink2);touch-action:none;overflow:hidden}
 .wrpad canvas{display:block;width:100%;height:190px;touch-action:none}
@@ -558,14 +563,14 @@ let WORLD=LS.get('world:'+(CHILD||'yuvik'),'en');
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='84';
+const APP_VERSION='85';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   UPD.updating=!!j.updating;UPD.msg=j.msg||'';UPD.ver=j.version||null;UPD.pendingReload=!!(UPD.ver&&String(UPD.ver)!==APP_VERSION&&!UPD.updating&&LS.get('reloadedFor','')!==String(UPD.ver));showUpd();maybeReload()}catch(e){}}
 function showUpd(){let el=document.getElementById('updBanner');if(!el){el=document.createElement('div');el.id='updBanner';el.className='updbanner';document.body.appendChild(el)}
   el.hidden=!(UPD.updating||UPD.pendingReload);el.innerHTML=UPD.updating?`⏳ האפליקציה מתעדכנת עכשיו. אפשר להמשיך בעוד דקה-שתיים, ומה שעשית נשמר.${UPD.msg?`<small>${esc(UPD.msg)}</small>`:''}`:UPD.pendingReload?'✨ יש גרסה חדשה. היא תיטען כשתסיימי את התרגיל.':''}
-function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
+function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','recite','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
 setInterval(()=>{if(document.visibilityState==='visible')checkStatus()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkStatus()});
 /* ---- תזכורות בטלפון (Web Push) ---- */
@@ -1040,7 +1045,7 @@ function subjTrk(all){const byC=(a,b)=>String(a.created||'').localeCompare(Strin
   // כל האיים של המקצוע פתוחים יחד (כל אי במסלול משלו); המבחן בסוף
   [...rest,...ex].forEach((i,k)=>{const g=i.subject,isEx=i.source==='מבחן';const [ic,flag]=isEx?['📝','#f2a93b']:(SUBJ_IC[g]||['📘','#e8c46a']);_trk.push({k:'subj'+k,t:isEx?'מבחן '+g.replace(/"/g,'״'):g.replace(/"/g,'״'),ic,flag,none:'',active:i,replay:isDone(i),done:[],started:[],queue:[]})})}
 /* ---- שי־לי: מסלול לכל מקצוע לפי הנושא שהועלה, ועד שני ריקודים פתוחים בכל מקצוע ---- */
-const SUBJ_IC={'אנגלית':['🇬🇧','#ff6fb5'],'עברית':['📝','#b98cff'],'חשבון':['🔢','#ffcf4a'],'מתמטיקה':['🔢','#ffcf4a'],'מדעים':['🔬','#4fd1c5'],'פיזיקה':['⚛️','#7c9cff'],'היסטוריה':['🏛️','#f2a93b'],'תנ"ך':['📜','#e8c46a'],'גאוגרפיה':['🌍','#5ab0ff'],'מולדת':['🗺️','#5ab0ff'],'ערבית':['🌙','#ff8a65'],'ספרות':['📚','#ff9fd0'],'אזרחות':['⚖️','#7fb7ff']};
+const SUBJ_IC={'אנגלית':['🇬🇧','#ff6fb5'],'עברית':['📝','#b98cff'],'חשבון':['🔢','#ffcf4a'],'מתמטיקה':['🔢','#ffcf4a'],'מדעים':['🔬','#4fd1c5'],'פיזיקה':['⚛️','#7c9cff'],'לשון':['✍️','#ff9f6b'],'היסטוריה':['🏛️','#f2a93b'],'תנ"ך':['📜','#e8c46a'],'גאוגרפיה':['🌍','#5ab0ff'],'מולדת':['🗺️','#5ab0ff'],'ערבית':['🌙','#ff8a65'],'ספרות':['📚','#ff9fd0'],'אזרחות':['⚖️','#7fb7ff']};
 const SUBJ_LIST=['אנגלית','עברית','חשבון','מדעים','היסטוריה','תנ"ך','גאוגרפיה','ספרות'];
 const isSubjL=i=>i.kind==='lesson'&&!!i.subject&&!/אנגלית|english|עברית/i.test(i.subject);
 const subjOf=i=>i.subject||(i.lang==='he'?'עברית':'אנגלית');
@@ -1124,7 +1129,7 @@ function render(){
   else if(S.tab==='parent') v.innerHTML=viewParent();
   else{
     const sc=S.screen;
-    const map={write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
+    const map={recite:viewRecite,write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
     v.innerHTML=(map[sc.name]||viewMap)();
   }
   if(S.screen&&S.screen.name==='write')setTimeout(wrInit,0);
@@ -1507,6 +1512,7 @@ function buildGame(i,n){
     items.forEach(it=>{if(it.ans!=null)it.a=[it.o.indexOf(it.ans)]});
     return {name:'game',kind:'mc',id:i.id,n,title:g.title,items,idx:0,correct:0,picked:[],answered:false,missed:[]};
   }
+  if(g.kind==='recite')return {name:'recite',id:i.id,n,title:g.title,items:shuffle(g.items.slice()),idx:0,correct:0,missed:[],said:'',res:null,listening:false,kb:false};
   if(g.kind==='tf')return {name:'game',kind:'tf',id:i.id,n,title:g.title,items:g.items,idx:0,correct:0,answered:false,missed:[]};
   if(g.kind==='sort'){const words=[];g.groups.forEach((gr,gi)=>gr.words.forEach(w=>words.push({w,gi})));return {name:'game',kind:'sort',id:i.id,n,title:g.title,groups:g.groups,items:shuffle(words),idx:0,correct:0,answered:false,missed:[]}}
   if(g.kind==='pairs'){const cards=[];shuffle(g.pairs).slice(0,6).forEach((p,pi)=>{cards.push({t:p[0],p:pi});cards.push({t:p[1],p:pi})});return {name:'game',kind:'pairs',id:i.id,n,title:g.title,cards:shuffle(cards).map((c,k)=>({...c,k,open:false,done:false})),first:null,lock:false,mistakes:0,found:0,total:cards.length/2}}
@@ -1634,6 +1640,33 @@ function viewSpell(){
   </section>`;
 }
 
+/* 🎤 שינון בעל פה: מוצגת מילה/ניב, אומרים את התשובה בקול, המערכת רושמת ומשווה מילה במילה */
+const heNorm=t=>String(t||'').replace(/[\u0591-\u05C7]/g,'').replace(/[״׳"'`.,:;!?()\-–—־]/g,' ').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ').replace(/\s+/g,' ').trim();
+const heTok=t=>heNorm(t).split(' ').filter(Boolean);
+function heAlign(want,got){const A=heTok(want),B=heTok(got);const eq=(a,b)=>a===b||a.replace(/^ו/,'')===b.replace(/^ו/,'');
+  const n=A.length,m=B.length,D=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let x=n-1;x>=0;x--)for(let y=m-1;y>=0;y--)D[x][y]=eq(A[x],B[y])?1+D[x+1][y+1]:Math.max(D[x+1][y],D[x][y+1]);
+  const okA=Array(n).fill(false),okB=Array(m).fill(false);let x=0,y=0;while(x<n&&y<m){if(eq(A[x],B[y])){okA[x]=okB[y]=true;x++;y++}else if(D[x+1][y]>=D[x][y+1])x++;else y++}
+  return {okA,okB,ratio:n?okA.filter(Boolean).length/n:0}}
+function rcBest(q,said){const alts=String(q.a).split('/').map(x=>x.trim()).filter(Boolean);const opts=[q.a,...alts];let best=null;opts.forEach(w=>{const r=heAlign(w,said);r.want=w;if(!best||r.ratio>best.ratio)best=r});return best}
+function rcJudge(sc,said){const q=sc.items[sc.idx];const r=rcBest(q,said);const need=heTok(r.want).length<=2?1:.85;const ok=r.ratio>=need;
+  sc.said=said;sc.res={ok,ratio:r.ratio,want:r.want,okA:r.okA,okB:r.okB};if(ok){sc.correct++;sfx.ok()}else{sfx.bad();if(!sc.missed.includes(q.q))sc.missed.push(q.q)}render()}
+function rcListen(){const sc=S.screen;if(!SRClass){sc.kb=true;toast('בטלפון הזה אין זיהוי דיבור. אפשר להקליד');render();return}
+  try{const r=new SRClass();r.lang='he-IL';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;let fin='',live='';S._rec=r;sc.listening=true;sc.said='';render();
+    r.onresult=e=>{live='';for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript;if(e.results[k].isFinal)fin+=' '+t;else live+=' '+t}const el=document.getElementById('rcLive');if(el)el.textContent=(fin+' '+live).trim()||'…'};
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){sc.kb=true;toast('אין הרשאה למיקרופון. אפשר להקליד')}};
+    r.onend=()=>{S._rec=null;if(S.screen!==sc)return;sc.listening=false;const t=(fin+' '+live).trim();if(t)rcJudge(sc,t);else{toast('לא שמעתי. נסי שוב, קרוב לטלפון');render()}};
+    r.start()}catch(e){sc.listening=false;sc.kb=true;render()}}
+function viewRecite(){const sc=S.screen;const i=islandById(sc.id);const q=sc.items[sc.idx];const r=sc.res;
+  const ans=r?`<div class="rcres"><p class="fb ${r.ok?'ok':'bad'}">${r.ok?praiseOf(sc):'כמעט! ככה צריך לענות:'}</p>
+    <div class="rcline"><b>מה אמרת:</b> ${heTok(sc.said).length?String(sc.said).trim().split(/\s+/).map((w,k)=>`<span class="${r.okB[k]?'g':'x'}">${esc(w)}</span>`).join(' '):'—'}</div>
+    <div class="rcline"><b>התשובה:</b> ${String(r.want).trim().split(/\s+/).map((w,k)=>`<span class="${r.okA[k]?'g':'m'}">${esc(w)}</span>`).join(' ')} <button class="speak" data-act="say" data-text="${esc(q.a)}" aria-label="השמע">${I.speaker}</button></div>
+    ${String(q.a).includes('/')?`<p class="sub">אפשר גם: ${esc(q.a)}</p>`:''}
+    <p class="sub">🟩 נכון · 🟥 חסר בתשובה שלך · ⬜ מילה מיותרת</p></div>
+    <div class="btns" style="justify-content:center">${r.ok?'':'<button class="btn ghost" data-act="rcAgain">לנסות שוב 🎤</button>'}<button class="btn brass" data-act="rcNext">${sc.idx===sc.items.length-1?'לתוצאות':'הבאה'}</button></div>`
+    :sc.listening?`<div class="rcmic on">🎙️ מקשיבה…</div><p class="rclive" id="rcLive">…</p><div class="btns" style="justify-content:center"><button class="btn brass" data-act="rcStop">סיימתי ✓</button></div>`
+    :sc.kb?`<input id="rcIn" class="wrkb" dir="rtl" placeholder="כתבי כאן את התשובה" autocomplete="off"><div class="btns" style="justify-content:center"><button class="btn brass" data-act="rcType">בדיקה ✓</button><button class="btn ghost small" data-act="rcKb">🎤 לענות בקול</button></div>`
+    :`<button class="rcmic" data-act="rcMic">🎤<small>לוחצים ואומרים את התשובה</small></button><div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="rcKb">⌨️ להקליד במקום</button></div>`;
+  return gameHead(sc,i,sc.items.length,sc.idx)+`<div class="rcq">${q.pre?`<span class="sub">${esc(q.pre)}</span>`:''}<b>${esc(q.q)}</b><button class="speak" data-act="say" data-text="${esc(q.q)}" aria-label="השמע">${I.speaker}</button></div>${ans}</section>`}
 /* ✍️ כתיבה באצבע: ציור על המסך, זיהוי כתב יד (Google Input Tools), ואם אין חיבור: בדיקה עצמית */
 const wrNorm=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,'');
 function viewWrite(){const sc=S.screen;const i=islandById(sc.id);const w=sc.items[sc.idx];const r=sc.res;
@@ -2306,6 +2339,12 @@ document.addEventListener('click',e=>{
         if(sc.ok){sc.correct++;sfx.ok()}else{sfx.bad();sc.missed.push(w.en)}say(w.en)}
       render();break;}
     case 'noticeOk':{LS.set('noticeSeen:'+el.dataset.id,1);render();break;}
+    case 'rcMic':rcListen();break;
+    case 'rcStop':{try{S._rec&&S._rec.stop()}catch(e){}break;}
+    case 'rcKb':{sc.kb=!sc.kb;render();setTimeout(()=>{const x=document.getElementById('rcIn');if(x)x.focus()},50);break;}
+    case 'rcType':{const v=(document.getElementById('rcIn')||{}).value||'';if(!v.trim()){toast('קודם כותבים את התשובה');break}rcJudge(sc,v);break;}
+    case 'rcAgain':{sc.res=null;sc.said='';render();break;}
+    case 'rcNext':{if(sc.idx<sc.items.length-1){sc.idx++;sc.res=null;sc.said='';sc.kb=false;render()}else gameDone(sc,sc.correct,sc.items.length,sc.missed);break;}
     case 'wrCheck':wrCheck();break;
     case 'wrUndo':{sc.ink.pop();render();break;}
     case 'wrClear':{sc.ink=[];render();break;}
@@ -3220,6 +3259,7 @@ function inProgress(sc){if(!sc||S.tab!=='map')return false;switch(sc.name){
   case 'game':return sc.idx>0||!!sc.answered||sc.found>0||sc.mistakes>0||sc.next>0;
   case 'spell':return sc.idx>0||sc.built.length>0;
   case 'write':return sc.idx>0||sc.ink.length>0;
+  case 'recite':return sc.idx>0||!!sc.res;
   case 'quiz':case 'sounds':case 'fix':return sc.idx>0||!!sc.answered;
   case 'read2':return sc.idx>0||!!sc.res;
   case 'readtext':return sc.res.some(Boolean)||!!sc.listening;
