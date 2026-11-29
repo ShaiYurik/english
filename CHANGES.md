@@ -1,5 +1,6 @@
 # Changes
 
+- v87 (29/11): each subject is its own world tab (`subj:<name>`, `SUBJ`/`curSubj()`); new game `play` (piano: listen to the example, play, mic note detection with correction); Yuval subject 'נגינה'.
 - v86 (2026-11-29): subject 'עברית' now also gets its own track in the subject tab (non-Shai-Li); `recite` items keep the source order (no shuffle). Yuval: "מבדק בקיאות 1" moved to subject עברית, exact page order and headings.
 - v85 (2026-11-29): new game kind `recite` (oral memorization): shows a word/idiom, the child says the answer (SpeechRecognition he-IL, keyboard fallback), the app writes what she said and compares word by word with the exact answer (green/red/extra, `a` may hold alternatives "x/y"). Subject icon 'לשון'. Yuval: "מבדק בקיאות 1" (synonyms, antonyms, idioms).
 - v84 (2026-11-28): parent notices: a JSON in the child's lessons folder with `notice` {title,text,until,who:child|viewer|all} shows a dismissible 📣 card on the map / in the viewer report (not an island). Masculine fixes for viewer text (עשתה/שלה/אצלה).

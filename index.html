@@ -64,6 +64,7 @@
 .rcmic{display:grid;justify-items:center;gap:4px;margin:6px auto;width:150px;height:150px;border-radius:50%;border:0;font-size:56px;background:linear-gradient(135deg,#ffd76a,#ff9f6b);color:#3a2100;box-shadow:0 8px 22px -8px rgba(0,0,0,.5);place-content:center;font-family:inherit}.rcmic small{font-size:13px;font-weight:700;max-width:120px;line-height:1.2}
 .rcmic.on{animation:rcpulse 1.2s infinite;font-size:22px;font-weight:800;width:auto;height:auto;padding:16px 24px;border-radius:999px}@keyframes rcpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,159,107,.7)}50%{box-shadow:0 0 0 18px rgba(255,159,107,0)}}
 .rclive{text-align:center;font-size:20px;min-height:28px;color:var(--ink2)}
+.plkb{display:block;width:100%;max-width:420px;margin:6px auto}.plkb .k.w{fill:#fff;stroke:#5b6670;stroke-width:1.5}.plkb .k.b{fill:#222;stroke:#111}.plkb .k.w.t{fill:#ffd76a}.plkb .k.b.t{fill:#e0a400}.plkb .k.hear{stroke:#1e88ff;stroke-width:4}.plkb .k.w.hear:not(.t){fill:#d7e9ff}.plkb .k.b.hear:not(.t){fill:#3d7fd6}.plkb text{direction:ltr;unicode-bidi:plaintext;font:700 11px sans-serif;fill:#55606b;pointer-events:none}.plkb .kl.t{fill:#3a2100}.plkb .kl2{font-size:14px;fill:#3a2100}.plkb .kl3{font-size:10px;fill:#fff}.plf{font:800 24px/1.2 sans-serif;color:#e07b00;background:#fff4d6;border-radius:10px;padding:2px 10px}.plnotes{text-align:center;font-size:20px;font-weight:700;margin:4px 0 8px}.plcard{display:grid;gap:10px}.plcard .pc{background:#fff;color:#1f2a36;border-radius:14px;padding:10px 12px;border-inline-start:5px solid #5fd0a0}.plcard .pc h3{margin:0 0 4px;font-size:19px}.plcard .pc p{margin:4px 0}.plcard .eq{direction:ltr;unicode-bidi:isolate;font:800 20px sans-serif;color:#e07b00}
 .rcres{display:grid;gap:8px}.rcline{font-size:20px;line-height:1.9;color:var(--ink)}.rcline span{padding:1px 5px;border-radius:6px}.rcline .g{background:#d6f5e3;color:#15603a}.rcline .m{background:#ffd9df;color:#a0213b;text-decoration:underline}.rcline .x{background:#eee;color:#777;text-decoration:line-through}
 .wr{display:grid;gap:10px}.wrq{display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:800;color:var(--ink)}
 .wrpad{position:relative;background:#fffef8;border-radius:14px;border:2px solid var(--ink2);touch-action:none;overflow:hidden}
@@ -560,17 +561,19 @@ addEventListener('hashchange',()=>{if(readKey()){S.badKey=false;loadAll()}});
 
 let CHILD=LS.get('child','');
 let WORLD=LS.get('world:'+(CHILD||'yuvik'),'en');
+let SUBJ=LS.get('subjSel:'+(CHILD||'yuvik'),'');
+const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||'')};
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='86';
+const APP_VERSION='87';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   UPD.updating=!!j.updating;UPD.msg=j.msg||'';UPD.ver=j.version||null;UPD.pendingReload=!!(UPD.ver&&String(UPD.ver)!==APP_VERSION&&!UPD.updating&&LS.get('reloadedFor','')!==String(UPD.ver));showUpd();maybeReload()}catch(e){}}
 function showUpd(){let el=document.getElementById('updBanner');if(!el){el=document.createElement('div');el.id='updBanner';el.className='updbanner';document.body.appendChild(el)}
   el.hidden=!(UPD.updating||UPD.pendingReload);el.innerHTML=UPD.updating?`⏳ האפליקציה מתעדכנת עכשיו. אפשר להמשיך בעוד דקה-שתיים, ומה שעשית נשמר.${UPD.msg?`<small>${esc(UPD.msg)}</small>`:''}`:UPD.pendingReload?'✨ יש גרסה חדשה. היא תיטען כשתסיימי את התרגיל.':''}
-function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','recite','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
+function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','recite','play','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
 setInterval(()=>{if(document.visibilityState==='visible')checkStatus()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkStatus()});
 /* ---- תזכורות בטלפון (Web Push) ---- */
@@ -786,8 +789,8 @@ function applyProfile(){
 }
 function resetChildState(){Object.assign(S,{progress:{unlocked:1,best:{},xp:0},session:newSession(),sessions:[],classWords:[],zoom:[],lessons:[],pendingPhotos:0,scheduleState:null,transcripts:[],screen:{name:'map'},calDay:null,editLesson:null,shots:[]});_trk=null}
 function subjNames(){const me=(S.profile&&S.profile.child)||CHILD;if(me==='shaili')return [];const k='subjs:'+me;if(WORLD!=='ar'&&S.loaded){const a=[...new Set((S.lessons||[]).filter(l=>l&&l.subject&&!/אנגלית|english/i.test(l.subject)).map(l=>l.subject))];LS.set(k,a);return a}return LS.get(k,[])}
-function worldsOf(){let w=(S.profile&&S.profile.worlds)||[{id:'en',label:'אנגלית'}];if(['gil','yuvik'].includes((S.profile&&S.profile.child)||CHILD)&&!w.some(x=>x.id==='math'))w=[...w,{id:'math',label:'חשבון'}];const sn=subjNames();if(sn.length&&!w.some(x=>x.id==='subj'))w=[...w,{id:'subj',label:sn.join(' · ').replace(/"/g,'״')}];return w}
-function switchWorld(w){if(w===WORLD)return;WORLD=w;LS.set('world:'+(CHILD||'yuvik'),w);if(S.profile)S.profile={...S.profile,world:w};resetChildState();applyProfile();S.loaded=false;render();loadAll()}
+function worldsOf(){let w=(S.profile&&S.profile.worlds)||[{id:'en',label:'אנגלית'}];if(['gil','yuvik'].includes((S.profile&&S.profile.child)||CHILD)&&!w.some(x=>x.id==='math'))w=[...w,{id:'math',label:'חשבון'}];const sn=subjNames();if(sn.length)w=[...w.filter(x=>x.id!=='subj'),...sn.map(g=>({id:'subj:'+g,label:g.replace(/"/g,'״')}))];return w}
+function switchWorld(w){if(/^subj:/.test(w)){const g=w.slice(5);SUBJ=g;LS.set('subjSel:'+(CHILD||'yuvik'),g);if(WORLD==='subj'){render();document.querySelectorAll('#worldSwitch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id==='subj:'+g)));window.scrollTo(0,0);return}w='subj'}if(w===WORLD)return;WORLD=w;LS.set('world:'+(CHILD||'yuvik'),w);if(S.profile)S.profile={...S.profile,world:w};resetChildState();applyProfile();S.loaded=false;render();loadAll()}
 function switchChild(id){if(!isParent()||id===CHILD)return;CHILD=id;LS.set('child',id);WORLD='en';LS.set('world:'+id,'en');const ch=(S.children||[]).find(c=>c.id===id);S.profile={child:id,name:ch?ch.name:id,grade:ch?ch.grade:'',world:'en',worlds:[{id:'en',label:'אנגלית'}],features:{zoom:id==='yuvik',cal:true,camera:true,readtext:true}};LS.set('profile',S.profile);resetChildState();applyProfile();S.loaded=false;render();loadAll()}
 function setRole(r){
   r=r==='parent'?'parent':r==='viewer'?'viewer':'child';
@@ -870,7 +873,7 @@ function setSync(){
   if(S.online===false){d.className='sync off';t.innerHTML='<button class="syncbtn" data-act="retry">⚠️ אין חיבור לשרת · לנסות שוב</button>';return}
   if(pend||upBusy){d.className='sync wait';t.textContent='שומר בדרייב…';return}
   d.className='sync ok';t.textContent=isParent()?'הכל שמור · מצב הורה':'הכל שמור';
-  const ws=$('#worldSwitch');if(ws){const wl=S.profile&&S.profile.child===CHILD&&S.online!==false&&worldsOf().length>1?worldsOf():null;ws.hidden=!wl;if(wl)ws.innerHTML=wl.map(x=>`<button data-act="world" data-id="${esc(x.id)}" aria-pressed="${x.id===WORLD}">${x.id==='ar'?'🏜️':x.id==='math'?'🔢':x.id==='subj'?((SUBJ_IC[subjNames()[0]]||['📘'])[0]):'🌊'} ${esc(x.label)}</button>`).join('')+(LANG()==='ar'?'<button data-act="ref" class="refbtn">🔤 א־ב</button>':'')}
+  const ws=$('#worldSwitch');if(ws){const wl=S.profile&&S.profile.child===CHILD&&S.online!==false&&worldsOf().length>1?worldsOf():null;ws.hidden=!wl;if(wl)ws.innerHTML=wl.map(x=>`<button data-act="world" data-id="${esc(x.id)}" aria-pressed="${x.id===(WORLD==='subj'?'subj:'+curSubj():WORLD)}">${x.id==='ar'?'🏜️':x.id==='math'?'🔢':/^subj:/.test(x.id)?((SUBJ_IC[x.id.slice(5)]||['📘'])[0]):'🌊'} ${esc(x.label)}</button>`).join('')+(LANG()==='ar'?'<button data-act="ref" class="refbtn">🔤 א־ב</button>':'')}
   const sw=$('#kidSwitch');if(sw){const kids=isParent()&&S.children&&S.children.length>1?S.children:null;sw.hidden=!kids;if(kids)sw.innerHTML=kids.map(c=>`<button data-act="kid" data-id="${esc(c.id)}" aria-pressed="${c.id===CHILD}">${esc(c.name)}</button>`).join('')}
 }
 
@@ -978,7 +981,7 @@ function allIslands(){
   if(S.classWords.length>=4)list.push({id:'cove',kind:'class',name:'מפרץ המטמון',en:'Treasure Cove',topic:'מילים מהכיתה',words:S.classWords.map(w=>({en:w.en,he:w.he,ex:w.ex||''}))});
   dailyIslands().forEach(x=>list.push(x));
   (S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.notice||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'אי חדש',en:l.en||'',topic:l.topic||(l.source==='זום'?'משיעור הזום':'מחומר שצילמת'),words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'||(l.subject&&!/אנגלית|english/i.test(l.subject))?'he':undefined,subject:l.subject||'',terms:l.terms&&typeof l.terms==='object'?l.terms:{},mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],zoomId:l.zoomId||'',zoomDate:l.zoomDate||'',howto:typeof l.howto==='string'?l.howto:'',howtoTitle:l.howtoTitle||'',order:+l.order||0,simple:!!l.simple,write:!!l.write,examOnly:!!l.examOnly,exam:l.exam&&typeof l.exam==='object'?l.exam:null,created:l.created||''})});
-  if(WORLD==='subj')return list.filter(isSubjL);
+  if(WORLD==='subj'){const g=curSubj();return list.filter(i=>isSubjL(i)&&(!g||i.subject===g))}
   if(!SHL())return list.filter(i=>!isSubjL(i));
   return list;
 }
@@ -1045,7 +1048,7 @@ function subjTrk(all){const byC=(a,b)=>String(a.created||'').localeCompare(Strin
   // כל האיים של המקצוע פתוחים יחד (כל אי במסלול משלו); המבחן בסוף
   [...rest,...ex].forEach((i,k)=>{const g=i.subject,isEx=i.source==='מבחן';const [ic,flag]=isEx?['📝','#f2a93b']:(SUBJ_IC[g]||['📘','#e8c46a']);_trk.push({k:'subj'+k,t:isEx?'מבחן '+g.replace(/"/g,'״'):g.replace(/"/g,'״'),ic,flag,none:'',active:i,replay:isDone(i),done:[],started:[],queue:[]})})}
 /* ---- שי־לי: מסלול לכל מקצוע לפי הנושא שהועלה, ועד שני ריקודים פתוחים בכל מקצוע ---- */
-const SUBJ_IC={'אנגלית':['🇬🇧','#ff6fb5'],'עברית':['📝','#b98cff'],'חשבון':['🔢','#ffcf4a'],'מתמטיקה':['🔢','#ffcf4a'],'מדעים':['🔬','#4fd1c5'],'פיזיקה':['⚛️','#7c9cff'],'לשון':['✍️','#ff9f6b'],'היסטוריה':['🏛️','#f2a93b'],'תנ"ך':['📜','#e8c46a'],'גאוגרפיה':['🌍','#5ab0ff'],'מולדת':['🗺️','#5ab0ff'],'ערבית':['🌙','#ff8a65'],'ספרות':['📚','#ff9fd0'],'אזרחות':['⚖️','#7fb7ff']};
+const SUBJ_IC={'אנגלית':['🇬🇧','#ff6fb5'],'עברית':['📝','#b98cff'],'חשבון':['🔢','#ffcf4a'],'מתמטיקה':['🔢','#ffcf4a'],'מדעים':['🔬','#4fd1c5'],'פיזיקה':['⚛️','#7c9cff'],'לשון':['✍️','#ff9f6b'],'היסטוריה':['🏛️','#f2a93b'],'תנ"ך':['📜','#e8c46a'],'גאוגרפיה':['🌍','#5ab0ff'],'מולדת':['🗺️','#5ab0ff'],'ערבית':['🌙','#ff8a65'],'ספרות':['📚','#ff9fd0'],'אזרחות':['⚖️','#7fb7ff'],'נגינה':['🎹','#5fd0a0'],'מוזיקה':['🎹','#5fd0a0']};
 const SUBJ_LIST=['אנגלית','עברית','חשבון','מדעים','היסטוריה','תנ"ך','גאוגרפיה','ספרות'];
 const isSubjL=i=>i.kind==='lesson'&&!!i.subject&&!/אנגלית|english/i.test(i.subject);
 const subjOf=i=>i.subject||(i.lang==='he'?'עברית':'אנגלית');
@@ -1106,7 +1109,7 @@ function isUnlocked(i){
 }
 function stars(pct){return pct>=90?3:pct>=70?2:pct>=50?1:0}
 function islandStars(id){const i=islandById(id);if(i&&i.kind==='book'){const r=islandRatio(i);const any=stationsOf(i).some(s=>s.scored&&(S.progress.best[id]||{})[s.k]!=null);return !any?0:r>=1?3:r>=.66?2:r>=.5?1:0}const b=S.progress.best[id]||{};return stars(b.quiz||0)}
-const GAME_DESC={mc:'שאלות על מה שקראת',fill:'משלימים את החסר',odd:'מוצאים את המילה שלא שייכת',pic:'מתאימים מילה לתמונה',tf:'נכון או לא נכון, ומתקנים',sort:'ממיינים מילים לסירות',pairs:'משחק זיכרון',order:'מסדרים לפי מה שקרה קודם'};
+const GAME_DESC={play:'מקשיבים, מנגנים בפסנתר ומקבלים תיקון',recite:'אומרים בקול ובודקים מילה במילה',mc:'שאלות על מה שקראת',fill:'משלימים את החסר',odd:'מוצאים את המילה שלא שייכת',pic:'מתאימים מילה לתמונה',tf:'נכון או לא נכון, ומתקנים',sort:'ממיינים מילים לסירות',pairs:'משחק זיכרון',order:'מסדרים לפי מה שקרה קודם'};
 
 /* ============ RENDER ============ */
 function render(){
@@ -1129,7 +1132,7 @@ function render(){
   else if(S.tab==='parent') v.innerHTML=viewParent();
   else{
     const sc=S.screen;
-    const map={recite:viewRecite,write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
+    const map={play:viewPlay,recite:viewRecite,write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
     v.innerHTML=(map[sc.name]||viewMap)();
   }
   if(S.screen&&S.screen.name==='write')setTimeout(wrInit,0);
@@ -1512,6 +1515,7 @@ function buildGame(i,n){
     items.forEach(it=>{if(it.ans!=null)it.a=[it.o.indexOf(it.ans)]});
     return {name:'game',kind:'mc',id:i.id,n,title:g.title,items,idx:0,correct:0,picked:[],answered:false,missed:[]};
   }
+  if(g.kind==='play')return {name:'play',id:i.id,n,title:g.title,items:g.items.map(it=>({...it,m:(it.notes||[]).map(plNote).filter(x=>x!=null)})),idx:0,correct:0,got:[],missed:[],res:null,listening:false,self:false};
   if(g.kind==='recite')return {name:'recite',id:i.id,n,title:g.title,items:g.items.slice(),idx:0,correct:0,missed:[],said:'',res:null,listening:false,kb:false};
   if(g.kind==='tf')return {name:'game',kind:'tf',id:i.id,n,title:g.title,items:g.items,idx:0,correct:0,answered:false,missed:[]};
   if(g.kind==='sort'){const words=[];g.groups.forEach((gr,gi)=>gr.words.forEach(w=>words.push({w,gi})));return {name:'game',kind:'sort',id:i.id,n,title:g.title,groups:g.groups,items:shuffle(words),idx:0,correct:0,answered:false,missed:[]}}
@@ -1667,6 +1671,60 @@ function viewRecite(){const sc=S.screen;const i=islandById(sc.id);const q=sc.ite
     :sc.kb?`<input id="rcIn" class="wrkb" dir="rtl" placeholder="כתבי כאן את התשובה" autocomplete="off"><div class="btns" style="justify-content:center"><button class="btn brass" data-act="rcType">בדיקה ✓</button><button class="btn ghost small" data-act="rcKb">🎤 לענות בקול</button></div>`
     :`<button class="rcmic" data-act="rcMic">🎤<small>לוחצים ואומרים את התשובה</small></button><div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="rcKb">⌨️ להקליד במקום</button></div>`;
   return gameHead(sc,i,sc.items.length,sc.idx)+`<div class="rcq">${q.pre?`<span class="sub">${esc(q.pre)}</span>`:''}<b>${esc(q.q)}</b><button class="speak" data-act="say" data-text="${esc(q.q)}" aria-label="השמע">${I.speaker}</button></div>${ans}</section>`}
+/* 🎹 נגינה: שומעים איך זה צריך להישמע, מנגנים בפסנתר, והאפליקציה מקשיבה ובודקת אילו תווים נוגנו */
+const PL_L=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],PL_HE=['דו','דו#','רה','רה#','מי','פה','פה#','סול','סול#','לה','לה#','סי'];
+const plNote=n=>{const m=/^([A-G])(#|b)?(\d)$/.exec(String(n).trim());if(!m)return null;return 12*(+m[3]+1)+PL_L.indexOf(m[1])+(m[2]==='#'?1:m[2]==='b'?-1:0)};
+const plHz=m=>440*Math.pow(2,(m-69)/12);
+const plName=pc=>`${PL_HE[pc]} \u2066${PL_L[pc]}\u2069`;
+function plKeys(target,opt){opt=opt||{};const lo=60,hi=76,tg=new Set(target),W=[0,2,4,5,7,9,11];const wh=[],bl=[];for(let m=lo;m<=hi;m++)(W.includes(m%12)?wh:bl).push(m);
+  const ww=30,wh_=110;let s=`<svg class="plkb" style="direction:ltr" viewBox="0 0 ${wh.length*ww+2} ${wh_+4}" dir="ltr" role="img" aria-label="מקלדת">`;
+  wh.forEach((m,k)=>{const on=tg.has(m);s+=`<rect class="k w${on?' t':''}" data-pc="${m%12}" x="${k*ww+1}" y="1" width="${ww-2}" height="${wh_}" rx="4"/>`;
+    s+=`<text x="${k*ww+ww/2}" y="${wh_-8}" text-anchor="middle" class="kl${on?' t':''}">${PL_HE[m%12]}</text>`;if(on&&opt.ltr!==false)s+=`<text x="${k*ww+ww/2}" y="${wh_-26}" text-anchor="middle" class="kl2">${PL_L[m%12]}</text>`});
+  bl.forEach(m=>{const k=wh.filter(x=>x<m).length;const on=tg.has(m);s+=`<rect class="k b${on?' t':''}" data-pc="${m%12}" x="${k*ww-9}" y="1" width="18" height="68" rx="3"/>`;if(on)s+=`<text x="${k*ww}" y="62" text-anchor="middle" class="kl3">${PL_L[m%12]}</text>`});
+  return s+'</svg>'}
+function plPlay(notes,arp){const c=ac();if(!c)return;const t0=c.currentTime+.05;notes.forEach((m,k)=>{const f=plHz(m),st=t0+(arp?k*.55:0),dur=arp?1.1:2.6;
+  [[1,.32],[2,.14],[3,.07],[4,.035]].forEach(([h,g])=>{const o=c.createOscillator(),v=c.createGain();o.type='sine';o.frequency.value=f*h;v.gain.setValueAtTime(.0001,st);v.gain.exponentialRampToValueAtTime(g/Math.max(1,notes.length*.6),st+.012);v.gain.exponentialRampToValueAtTime(.0001,st+dur/h**.3);o.connect(v);v.connect(c.destination);o.start(st);o.stop(st+dur+.1)})})}
+/* acc = סכום עוצמות (לינארי) לכל bin; מחזיר עוצמה יחסית (0..1) לכל אחד מ-12 התווים */
+function plDetect(acc,binHz){const sal={};let top=0;
+  for(let m=45;m<=88;m++){const f=plHz(m),a=Math.floor(f*Math.pow(2,-.3/12)/binHz),b=Math.ceil(f*Math.pow(2,.3/12)/binHz);let v=0;for(let k=a;k<=b&&k<acc.length;k++)v=Math.max(v,acc[k]);sal[m]=v;top=Math.max(top,v)}
+  {const o={...sal};for(let m=45;m<=88;m++){const nb=Math.max(o[m-1]||0,o[m+1]||0);if(nb>o[m])sal[m]=o[m]*Math.max(0,(o[m]/nb-.5))}}
+  const vals=Object.values(sal).sort((x,y)=>x-y),floor=vals[Math.floor(vals.length*.5)];for(const m in sal)sal[m]=Math.max(0,sal[m]-floor*1.3);
+  const H=[[12,.55],[19,.4],[24,.3],[28,.3],[31,.2],[34,.15],[36,.15]];
+  for(let m=45;m<=88;m++){if(!sal[m])continue;H.forEach(([d,c])=>{if(sal[m+d]!=null)sal[m+d]=Math.max(0,sal[m+d]-sal[m]*c*1.6)})}
+  const pc=Array(12).fill(0);for(let m=45;m<=88;m++)pc[m%12]=Math.max(pc[m%12],sal[m]);const mx=Math.max(...pc)||1;return {pc:pc.map(x=>x/mx),top}}
+function plJudge(sc,pcE){const q=sc.items[sc.idx],want=[...new Set(q.m.map(m=>(m%12+12)%12))];
+  const heard=pcE.map((x,k)=>x>=.3?k:-1).filter(k=>k>=0);const missing=want.filter(p=>pcE[p]<.2),extra=heard.filter(p=>!want.includes(p)&&pcE[p]>=.42);
+  const ok=!missing.length&&!extra.length;const fix=[];
+  missing.forEach(p=>{const near=extra.find(e=>Math.abs(e-p)===1||Math.abs(e-p)===11);if(near!=null){const up=(p-near+12)%12===1;fix.push(`ניגנת ${plName(near)} במקום ${plName(p)}. צריך <b>חצי טון ${up?'למעלה (\u2066+1\u2069)':'למטה (\u2066−1\u2069)'}</b>: הקליד הצמוד ${up?'מימין':'משמאל'}.`);extra.splice(extra.indexOf(near),1)}
+    else fix.push(`לא שמעתי את ${plName(p)}. צריך ללחוץ גם עליו.`)});
+  extra.forEach(p=>fix.push(`שמעתי גם ${plName(p)}, והוא לא שייך כאן.`));
+  sc.res={ok,heard,fix};if(ok){if(!sc.got.includes(sc.idx)){sc.got.push(sc.idx);sc.correct++}sfx.ok()}else{sfx.bad();if(!sc.missed.includes(q.name))sc.missed.push(q.name)}render()}
+async function plListen(){const sc=S.screen;const c=ac();if(!c||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){sc.self=true;toast('בטלפון הזה אין גישה למיקרופון. בודקים לבד');render();return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){sc.self=true;toast('אין הרשאה למיקרופון. אפשר לבדוק לבד');render();return}
+  const src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;src.connect(an);
+  const buf=new Float32Array(an.frequencyBinCount),acc=new Float32Array(buf.length),binHz=c.sampleRate/an.fftSize;let fr=0,loud=0;const t0=performance.now();
+  sc.listening=true;sc.res=null;render();
+  const end=()=>{try{stream.getTracks().forEach(t=>t.stop());src.disconnect()}catch(e){}S._plStop=null;if(S.screen!==sc)return;sc.listening=false;
+    if(loud<4){toast('לא שמעתי נגינה. מנגנים קרוב לטלפון');render();return}plJudge(sc,plDetect(acc,binHz).pc)};
+  S._plStop=()=>{sc.listening=false};
+  const tick=()=>{if(S.screen!==sc||!sc.listening){end();return}an.getFloatFrequencyData(buf);let pk=-200;
+    for(let k=0;k<buf.length;k++){const d=buf[k];if(d>pk&&k*binHz>80&&k*binHz<1500)pk=d}
+    if(pk>-62){loud++;for(let k=0;k<buf.length;k++)acc[k]+=Math.pow(10,buf[k]/20)}fr++;
+    if(fr%8===0&&loud){const r=plDetect(acc,binHz);document.querySelectorAll('.plgame .plkb .k').forEach(el=>el.classList.toggle('hear',r.pc[+el.dataset.pc]>=.3))}
+    if(performance.now()-t0>7000){sc.listening=false;end();return}requestAnimationFrame(tick)};
+  requestAnimationFrame(tick)}
+function viewPlay(){const sc=S.screen;const i=islandById(sc.id);const q=sc.items[sc.idx];const r=sc.res;
+  const body=r?`<div class="rcres"><p class="fb ${r.ok?'ok':'bad'}">${r.ok?praiseOf(sc)+' נשמע בדיוק נכון 🎹':'כמעט! בואי נתקן:'}</p>
+      ${r.heard.length?`<p class="rcline"><b>מה שמעתי:</b> ${r.heard.map(plName).join(' · ')}</p>`:''}${r.fix.map(x=>`<p class="rcline">${x}</p>`).join('')}
+      ${r.ok?'':q.tip?`<p class="sub">💡 ${esc(q.tip)}</p>`:''}</div>
+    <div class="btns" style="justify-content:center"><button class="btn ghost" data-act="plAgain">לנגן שוב 🎹</button><button class="btn brass" data-act="plNext">${sc.idx===sc.items.length-1?'לתוצאות':'הבא'}</button></div>`
+    :sc.listening?`<div class="rcmic on">👂 מקשיבה… מנגנים עכשיו</div><p class="sub" style="text-align:center">הקלידים שאני שומעת נצבעים בכחול</p><div class="btns" style="justify-content:center"><button class="btn brass" data-act="plStop">סיימתי ✓</button></div>`
+    :sc.self?`<p class="sub" style="text-align:center">מקשיבים לדוגמה, מנגנים, ומשווים בעצמך:</p><div class="btns" style="justify-content:center"><button class="btn brass small" data-act="plSelf" data-v="1">✅ נשמע אותו דבר</button><button class="btn ghost small" data-act="plSelf" data-v="0">❌ עוד לא</button></div>`
+    :`<button class="rcmic" data-act="plMic">🎹<small>לוחצים ומנגנים בפסנתר</small></button>`;
+  return gameHead(sc,i,sc.items.length,sc.idx)+`<div class="plgame"><div class="rcq"><b>${esc(q.name)}</b>${q.f?`<span class="plf" dir="ltr">${esc(q.f)}</span>`:''}${q.d?`<span class="sub">${esc(q.d)}</span>`:''}</div>
+    ${plKeys(q.m)}<p class="plnotes">${[...q.m].map(m=>plName((m%12+12)%12)).join(' · ')}</p>
+    ${sc.listening?'':`<div class="btns" style="justify-content:center"><button class="btn ghost" data-act="plHear">🔊 איך זה נשמע</button>${q.m.length>1?'<button class="btn ghost" data-act="plArp">🎵 תו אחרי תו</button>':''}</div>`}
+    ${body}</div></section>`}
 /* ✍️ כתיבה באצבע: ציור על המסך, זיהוי כתב יד (Google Input Tools), ואם אין חיבור: בדיקה עצמית */
 const wrNorm=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,'');
 function viewWrite(){const sc=S.screen;const i=islandById(sc.id);const w=sc.items[sc.idx];const r=sc.res;
@@ -2339,6 +2397,13 @@ document.addEventListener('click',e=>{
         if(sc.ok){sc.correct++;sfx.ok()}else{sfx.bad();sc.missed.push(w.en)}say(w.en)}
       render();break;}
     case 'noticeOk':{LS.set('noticeSeen:'+el.dataset.id,1);render();break;}
+    case 'plMic':plListen();break;
+    case 'plStop':{S._plStop&&S._plStop();break;}
+    case 'plHear':plPlay(sc.items[sc.idx].m,false);break;
+    case 'plArp':plPlay(sc.items[sc.idx].m,true);break;
+    case 'plAgain':{sc.res=null;render();break;}
+    case 'plSelf':{const ok=el.dataset.v==='1';sc.res={ok,heard:[],fix:ok?[]:['מקשיבים שוב לדוגמה ומנסים עוד פעם 🎹']};if(ok){if(!sc.got.includes(sc.idx)){sc.got.push(sc.idx);sc.correct++}sfx.ok()}else{sfx.bad();const q=sc.items[sc.idx];if(!sc.missed.includes(q.name))sc.missed.push(q.name)}render();break;}
+    case 'plNext':{if(sc.idx<sc.items.length-1){sc.idx++;sc.res=null;render()}else gameDone(sc,sc.correct,sc.items.length,sc.missed);break;}
     case 'rcMic':rcListen();break;
     case 'rcStop':{try{S._rec&&S._rec.stop()}catch(e){}break;}
     case 'rcKb':{sc.kb=!sc.kb;render();setTimeout(()=>{const x=document.getElementById('rcIn');if(x)x.focus()},50);break;}
@@ -3260,6 +3325,7 @@ function inProgress(sc){if(!sc||S.tab!=='map')return false;switch(sc.name){
   case 'spell':return sc.idx>0||sc.built.length>0;
   case 'write':return sc.idx>0||sc.ink.length>0;
   case 'recite':return sc.idx>0||!!sc.res;
+  case 'play':return sc.idx>0||!!sc.res;
   case 'quiz':case 'sounds':case 'fix':return sc.idx>0||!!sc.answered;
   case 'read2':return sc.idx>0||!!sc.res;
   case 'readtext':return sc.res.some(Boolean)||!!sc.listening;
