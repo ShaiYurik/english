@@ -1,5 +1,6 @@
 # Changes
 
+- v90 (30/11): subject icons 🧪 'כימיה וביולוגיה'/'כימיה', 🧬 'ביולוגיה'. Ariel: new subject tab כימיה וביולוגיה (lessons `ariel-chem-*`: 4 islands + summary exam).
 - v89 (29/11): piano: 'סשן חדש' returns to the start screen (no auto countdown); voice commands matched by substring + alternatives, on-screen status of what the recognizer heard (also while listening), tap to restart if the phone stopped it; shorter self-speech mute.
 - v88 (29/11): piano `play` game: modes 🎯 live (guided step by step, spoken feedback when voice is on) and 🎹 practice (free session, chord segmentation, comments at the end); 🗣️ voice control (התחל/עצור/שוב/הבא, LS `plVoice`); 3-2-1 countdown before listening.
 - v87 (29/11): each subject is its own world tab (`subj:<name>`, `SUBJ`/`curSubj()`); new game `play` (piano: listen to the example, play, mic note detection with correction); Yuval subject 'נגינה'.
