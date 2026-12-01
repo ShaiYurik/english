@@ -64,6 +64,7 @@
 .rcmic{display:grid;justify-items:center;gap:4px;margin:6px auto;width:150px;height:150px;border-radius:50%;border:0;font-size:56px;background:linear-gradient(135deg,#ffd76a,#ff9f6b);color:#3a2100;box-shadow:0 8px 22px -8px rgba(0,0,0,.5);place-content:center;font-family:inherit}.rcmic small{font-size:13px;font-weight:700;max-width:120px;line-height:1.2}
 .rcmic.on{animation:rcpulse 1.2s infinite;font-size:22px;font-weight:800;width:auto;height:auto;padding:16px 24px;border-radius:999px}@keyframes rcpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,159,107,.7)}50%{box-shadow:0 0 0 18px rgba(255,159,107,0)}}
 .rclive{text-align:center;font-size:20px;min-height:28px;color:var(--ink2)}
+.optxt{width:100%;box-sizing:border-box;font:inherit;font-size:17px;line-height:1.5;padding:10px;border-radius:12px;border:2px solid #cfd8e0;background:#fff;color:#1f2a36;margin:8px 0}.opkeys{display:grid;gap:6px;background:#fff;color:#1f2a36;border-radius:12px;padding:10px;margin:8px 0}.opk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;line-height:1.4}.opk.ok span{color:#15603a;font-weight:700}.opmark{border:1px solid #9fb3c4;background:#eef3f7;border-radius:999px;font:inherit;font-size:12px;padding:2px 8px;color:#33414d}.opmodel{background:#fff8e1;color:#3a2a00;border-radius:12px;padding:10px;line-height:1.6;margin:8px 0}.opmine{background:#eef3f7;color:#1f2a36;border-radius:12px;padding:8px 10px;margin:8px 0;line-height:1.5}
 .plmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.plmodes button{border:2px solid #cfd8e0;background:#fff;color:#33414d;border-radius:14px;padding:8px;font:inherit;font-weight:800;font-size:17px;display:grid}.plmodes button small{font-weight:600;font-size:12px;opacity:.8}.plmodes button[aria-pressed=true]{border-color:#5fd0a0;background:#e3f8ee}.plvoice{display:grid;width:100%;border:0;border-radius:12px;padding:8px;font:inherit;background:#eef3f7;color:#33414d;margin-bottom:6px}.plvst{display:block;width:100%;border:0;background:none;font:inherit;font-size:13px;color:#5b6670;text-align:center;margin:-2px 0 6px}.plvoice.on{background:#fff1c9;box-shadow:0 0 0 2px #ffcf4a inset}.plvoice small{font-size:12px}.plcd{font:900 120px/1 sans-serif;text-align:center;color:#ff9f6b;margin:10px 0;animation:rcpulse 1s infinite}.plchips{display:grid;gap:6px;margin:8px 0}.plchip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;color:#1f2a36;border-radius:12px;padding:6px 10px}.plchip .plf{font-size:16px}.plchip .speak{margin-inline-start:auto}.pllog{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.pll{padding:3px 8px;border-radius:999px;font-weight:700;font-size:14px}.pll.g{background:#d6f5e3;color:#15603a}.pll.x{background:#ffd9df;color:#a0213b}.pll.u{background:#eee;color:#666}.plrep{background:#fff;color:#1f2a36;border-radius:14px;padding:10px 12px;margin:8px 0;line-height:1.6}.plrep h3{margin:0}
 .plkb{display:block;width:100%;max-width:420px;margin:6px auto}.plkb .k.w{fill:#fff;stroke:#5b6670;stroke-width:1.5}.plkb .k.b{fill:#222;stroke:#111}.plkb .k.w.t{fill:#ffd76a}.plkb .k.b.t{fill:#e0a400}.plkb .k.hear{stroke:#1e88ff;stroke-width:4}.plkb .k.w.hear:not(.t){fill:#d7e9ff}.plkb .k.b.hear:not(.t){fill:#3d7fd6}.plkb text{direction:ltr;unicode-bidi:plaintext;font:700 11px sans-serif;fill:#55606b;pointer-events:none}.plkb .kl.t{fill:#3a2100}.plkb .kl2{font-size:14px;fill:#3a2100}.plkb .kl3{font-size:10px;fill:#fff}.plf{font:800 24px/1.2 sans-serif;color:#e07b00;background:#fff4d6;border-radius:10px;padding:2px 10px}.plnotes{text-align:center;font-size:20px;font-weight:700;margin:4px 0 8px}.plcard{display:grid;gap:10px}.plcard .pc{background:#fff;color:#1f2a36;border-radius:14px;padding:10px 12px;border-inline-start:5px solid #5fd0a0}.plcard .pc h3{margin:0 0 4px;font-size:19px}.plcard .pc p{margin:4px 0}.plcard .eq{direction:ltr;unicode-bidi:isolate;font:800 20px sans-serif;color:#e07b00}
 .rcres{display:grid;gap:8px}.rcline{font-size:20px;line-height:1.9;color:var(--ink)}.rcline span{padding:1px 5px;border-radius:6px}.rcline .g{background:#d6f5e3;color:#15603a}.rcline .m{background:#ffd9df;color:#a0213b;text-decoration:underline}.rcline .x{background:#eee;color:#777;text-decoration:line-through}
@@ -567,14 +568,14 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='90';
+const APP_VERSION='91';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   UPD.updating=!!j.updating;UPD.msg=j.msg||'';UPD.ver=j.version||null;UPD.pendingReload=!!(UPD.ver&&String(UPD.ver)!==APP_VERSION&&!UPD.updating&&LS.get('reloadedFor','')!==String(UPD.ver));showUpd();maybeReload()}catch(e){}}
 function showUpd(){let el=document.getElementById('updBanner');if(!el){el=document.createElement('div');el.id='updBanner';el.className='updbanner';document.body.appendChild(el)}
   el.hidden=!(UPD.updating||UPD.pendingReload);el.innerHTML=UPD.updating?`⏳ האפליקציה מתעדכנת עכשיו. אפשר להמשיך בעוד דקה-שתיים, ומה שעשית נשמר.${UPD.msg?`<small>${esc(UPD.msg)}</small>`:''}`:UPD.pendingReload?'✨ יש גרסה חדשה. היא תיטען כשתסיימי את התרגיל.':''}
-function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','recite','play','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
+function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','recite','play','open','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
 setInterval(()=>{if(document.visibilityState==='visible')checkStatus()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkStatus()});
 /* ---- תזכורות בטלפון (Web Push) ---- */
@@ -1110,7 +1111,7 @@ function isUnlocked(i){
 }
 function stars(pct){return pct>=90?3:pct>=70?2:pct>=50?1:0}
 function islandStars(id){const i=islandById(id);if(i&&i.kind==='book'){const r=islandRatio(i);const any=stationsOf(i).some(s=>s.scored&&(S.progress.best[id]||{})[s.k]!=null);return !any?0:r>=1?3:r>=.66?2:r>=.5?1:0}const b=S.progress.best[id]||{};return stars(b.quiz||0)}
-const GAME_DESC={play:'מקשיבים, מנגנים בפסנתר ומקבלים תיקון',recite:'אומרים בקול ובודקים מילה במילה',mc:'שאלות על מה שקראת',fill:'משלימים את החסר',odd:'מוצאים את המילה שלא שייכת',pic:'מתאימים מילה לתמונה',tf:'נכון או לא נכון, ומתקנים',sort:'ממיינים מילים לסירות',pairs:'משחק זיכרון',order:'מסדרים לפי מה שקרה קודם'};
+const GAME_DESC={open:'כותבים תשובה במילים שלך ובודקים מול נקודות המפתח',play:'מקשיבים, מנגנים בפסנתר ומקבלים תיקון',recite:'אומרים בקול ובודקים מילה במילה',mc:'שאלות על מה שקראת',fill:'משלימים את החסר',odd:'מוצאים את המילה שלא שייכת',pic:'מתאימים מילה לתמונה',tf:'נכון או לא נכון, ומתקנים',sort:'ממיינים מילים לסירות',pairs:'משחק זיכרון',order:'מסדרים לפי מה שקרה קודם'};
 
 /* ============ RENDER ============ */
 function render(){
@@ -1134,7 +1135,7 @@ function render(){
   else{
     const sc=S.screen;
     if(typeof PV!=='undefined'&&PV.rec&&(!sc||sc.name!=='play'))plVoiceOff();
-    const map={play:viewPlay,recite:viewRecite,write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
+    const map={open:viewOpen,play:viewPlay,recite:viewRecite,write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
     v.innerHTML=(map[sc.name]||viewMap)();
   }
   if(S.screen&&S.screen.name==='write')setTimeout(wrInit,0);
@@ -1517,6 +1518,7 @@ function buildGame(i,n){
     items.forEach(it=>{if(it.ans!=null)it.a=[it.o.indexOf(it.ans)]});
     return {name:'game',kind:'mc',id:i.id,n,title:g.title,items,idx:0,correct:0,picked:[],answered:false,missed:[]};
   }
+  if(g.kind==='open')return {name:'open',id:i.id,n,title:g.title,items:g.items.slice(),idx:0,got:0,tot:0,missed:[],res:null,txt:'',hint:false,listening:false};
   if(g.kind==='play')return {name:'play',id:i.id,n,title:g.title,items:g.items.map(it=>({...it,m:(it.notes||[]).map(plNote).filter(x=>x!=null)})),idx:0,correct:0,got:[],missed:[],res:null,self:false,mode:'live',phase:'idle',voice:!!LS.get('plVoice',false),log:[],report:null};
   if(g.kind==='recite')return {name:'recite',id:i.id,n,title:g.title,items:g.items.slice(),idx:0,correct:0,missed:[],said:'',res:null,listening:false,kb:false};
   if(g.kind==='tf')return {name:'game',kind:'tf',id:i.id,n,title:g.title,items:g.items,idx:0,correct:0,answered:false,missed:[]};
@@ -1806,6 +1808,23 @@ function viewPlay(){const sc=S.screen;if(sc.voice&&!PV.rec)setTimeout(()=>{if(S.
     ${plKeys(q.m)}<p class="plnotes">${q.m.map(m=>plName((m%12+12)%12)).join(' · ')}</p>
     ${busy?'':`<div class="btns" style="justify-content:center"><button class="btn ghost" data-act="plHear">🔊 איך זה נשמע</button>${q.m.length>1?'<button class="btn ghost" data-act="plArp">🎵 תו אחרי תו</button>':''}</div>`}
     ${body}</div></section>`}
+/* ✍️ שאלות פתוחות: כותבים (או מכתיבים) תשובה, האפליקציה בודקת אילו נקודות מפתח הופיעו, ומראה תשובה מלאה */
+function opHas(txt,alt){const N=x=>heNorm(String(x).replace(/\u05be/g,' ')).toLowerCase();const t=' '+N(txt)+' ';return String(alt).split('+').every(p=>{const w=N(p);return w&&t.includes(w)})}
+function opJudge(sc,txt){const q=sc.items[sc.idx];sc.txt=txt;sc.res={hit:q.keys.map(k=>(k.k||[]).some(a=>opHas(txt,a))),shown:false};const h=sc.res.hit.filter(Boolean).length;
+  if(h===q.keys.length)sfx.ok();else if(!h)sfx.bad();render()}
+function opMic(sc){if(!SRClass){toast('אין כאן הכתבה קולית. כותבים במקלדת');return}const el=document.getElementById('opTxt');if(el)sc.txt=el.value;
+  try{const r=new SRClass();r.lang='he-IL';r.interimResults=false;r.continuous=false;sc.listening=true;render();
+    r.onresult=e=>{const t=e.results[0][0].transcript;sc.txt=((sc.txt||'').trim()+' '+t).trim()};r.onend=()=>{sc.listening=false;if(S.screen===sc)render()};r.onerror=()=>{};r.start()}catch(e){sc.listening=false;render()}}
+function viewOpen(){const sc=S.screen;const i=islandById(sc.id);const q=sc.items[sc.idx];const r=sc.res;
+  const body=!r?`<textarea id="opTxt" class="optxt" dir="rtl" rows="5" placeholder="כתבי כאן את התשובה במילים שלך…">${esc(sc.txt||'')}</textarea>
+      <div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="opMic">${sc.listening?'👂 מקשיבה…':'🎤 להכתיב'}</button><button class="btn brass" data-act="opCheck">בדיקה ✓</button></div>
+      <div class="btns" style="justify-content:center">${q.hint?'<button class="btn ghost small" data-act="opHint">💡 רמז</button>':''}<button class="btn ghost small" data-act="opShow">לא יודעת, הראו לי</button></div>${sc.hint&&q.hint?`<p class="sub">💡 ${esc(q.hint)}</p>`:''}`
+    :`${sc.txt?`<div class="opmine"><b>התשובה שלך:</b> ${esc(sc.txt)}</div>`:''}
+      <div class="opkeys"><b>נקודות שצריכות להופיע בתשובה:</b>${q.keys.map((k,n)=>`<div class="opk ${r.hit[n]?'ok':'no'}">${r.hit[n]?'✅':'⬜'} <span>${k.t}</span>${!r.hit[n]&&sc.txt?`<button class="opmark" data-act="opMark" data-k="${n}">כתבתי את זה במילים אחרות</button>`:''}</div>`).join('')}</div>
+      <p class="fb ${r.hit.every(Boolean)?'ok':'bad'}">${r.hit.filter(Boolean).length} מתוך ${q.keys.length} נקודות</p>
+      <div class="opmodel"><b>💡 תשובה מלאה:</b> ${q.model}</div>
+      <div class="btns" style="justify-content:center"><button class="btn brass" data-act="opNext">${sc.idx===sc.items.length-1?'לתוצאות':'לשאלה הבאה'}</button></div>`;
+  return gameHead(sc,i,sc.items.length,sc.idx)+`<div class="opgame"><div class="rcq"><span class="sub">שאלה ${sc.idx+1} מתוך ${sc.items.length}</span><b>${q.q}</b></div>${body}</div></section>`}
 /* ✍️ כתיבה באצבע: ציור על המסך, זיהוי כתב יד (Google Input Tools), ואם אין חיבור: בדיקה עצמית */
 const wrNorm=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,'');
 function viewWrite(){const sc=S.screen;const i=islandById(sc.id);const w=sc.items[sc.idx];const r=sc.res;
@@ -2478,6 +2497,13 @@ document.addEventListener('click',e=>{
         if(sc.ok){sc.correct++;sfx.ok()}else{sfx.bad();sc.missed.push(w.en)}say(w.en)}
       render();break;}
     case 'noticeOk':{LS.set('noticeSeen:'+el.dataset.id,1);render();break;}
+    case 'opMic':opMic(sc);break;
+    case 'opHint':{const el=document.getElementById('opTxt');if(el)sc.txt=el.value;sc.hint=true;render();break;}
+    case 'opCheck':{const v=(document.getElementById('opTxt')||{}).value||'';if(!v.trim()){toast('קודם כותבים תשובה (או לוחצים ״לא יודעת״)');break}opJudge(sc,v);break;}
+    case 'opShow':{sc.txt='';sc.res={hit:sc.items[sc.idx].keys.map(()=>false)};render();break;}
+    case 'opMark':{sc.res.hit[+el.dataset.k]=true;sfx.ok();render();break;}
+    case 'opNext':{const q=sc.items[sc.idx],h=sc.res.hit.filter(Boolean).length;sc.got+=h;sc.tot+=q.keys.length;if(h<q.keys.length)sc.missed.push(q.q.replace(/<[^>]+>/g,'').slice(0,60));
+      if(sc.idx<sc.items.length-1){sc.idx++;sc.res=null;sc.txt='';sc.hint=false;render();window.scrollTo(0,0)}else gameDone(sc,sc.got,sc.tot,sc.missed);break;}
     case 'plGo':plCountdown(sc);break;
     case 'plNew':{sc.report=null;sc.log=[];sc.phase='idle';render();break;}
     case 'plStop':plStopNow(sc);break;
@@ -3410,6 +3436,7 @@ function inProgress(sc){if(!sc||S.tab!=='map')return false;switch(sc.name){
   case 'spell':return sc.idx>0||sc.built.length>0;
   case 'write':return sc.idx>0||sc.ink.length>0;
   case 'recite':return sc.idx>0||!!sc.res;
+  case 'open':return sc.idx>0||!!sc.res||!!sc.txt;
   case 'play':return sc.idx>0||!!sc.res;
   case 'quiz':case 'sounds':case 'fix':return sc.idx>0||!!sc.answered;
   case 'read2':return sc.idx>0||!!sc.res;
