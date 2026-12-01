@@ -568,7 +568,7 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='91';
+const APP_VERSION='92';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -1518,7 +1518,7 @@ function buildGame(i,n){
     items.forEach(it=>{if(it.ans!=null)it.a=[it.o.indexOf(it.ans)]});
     return {name:'game',kind:'mc',id:i.id,n,title:g.title,items,idx:0,correct:0,picked:[],answered:false,missed:[]};
   }
-  if(g.kind==='open')return {name:'open',id:i.id,n,title:g.title,items:g.items.slice(),idx:0,got:0,tot:0,missed:[],res:null,txt:'',hint:false,listening:false};
+  if(g.kind==='open'){const rk='opR:'+i.id+':'+n,r=+LS.get(rk,0)||0;const items=g.sets?g.sets.map(st=>st[r%st.length]):g.items.slice();return {name:'open',id:i.id,n,title:g.title+(g.sets?' · סט '+(r%Math.max(...g.sets.map(x=>x.length))+1):''),rk:g.sets?rk:null,items,idx:0,got:0,tot:0,missed:[],res:null,txt:'',hint:false,listening:false}}
   if(g.kind==='play')return {name:'play',id:i.id,n,title:g.title,items:g.items.map(it=>({...it,m:(it.notes||[]).map(plNote).filter(x=>x!=null)})),idx:0,correct:0,got:[],missed:[],res:null,self:false,mode:'live',phase:'idle',voice:!!LS.get('plVoice',false),log:[],report:null};
   if(g.kind==='recite')return {name:'recite',id:i.id,n,title:g.title,items:g.items.slice(),idx:0,correct:0,missed:[],said:'',res:null,listening:false,kb:false};
   if(g.kind==='tf')return {name:'game',kind:'tf',id:i.id,n,title:g.title,items:g.items,idx:0,correct:0,answered:false,missed:[]};
@@ -2503,7 +2503,7 @@ document.addEventListener('click',e=>{
     case 'opShow':{sc.txt='';sc.res={hit:sc.items[sc.idx].keys.map(()=>false)};render();break;}
     case 'opMark':{sc.res.hit[+el.dataset.k]=true;sfx.ok();render();break;}
     case 'opNext':{const q=sc.items[sc.idx],h=sc.res.hit.filter(Boolean).length;sc.got+=h;sc.tot+=q.keys.length;if(h<q.keys.length)sc.missed.push(q.q.replace(/<[^>]+>/g,'').slice(0,60));
-      if(sc.idx<sc.items.length-1){sc.idx++;sc.res=null;sc.txt='';sc.hint=false;render();window.scrollTo(0,0)}else gameDone(sc,sc.got,sc.tot,sc.missed);break;}
+      if(sc.idx<sc.items.length-1){sc.idx++;sc.res=null;sc.txt='';sc.hint=false;render();window.scrollTo(0,0)}else{if(sc.rk){LS.set(sc.rk,(+LS.get(sc.rk,0)||0)+1);toast('בפעם הבאה מחכות לך כאן שאלות חדשות ✨')}gameDone(sc,sc.got,sc.tot,sc.missed)}break;}
     case 'plGo':plCountdown(sc);break;
     case 'plNew':{sc.report=null;sc.log=[];sc.phase='idle';render();break;}
     case 'plStop':plStopNow(sc);break;
