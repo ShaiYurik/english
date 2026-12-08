@@ -568,7 +568,7 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='92';
+const APP_VERSION='93';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -790,7 +790,11 @@ function applyProfile(){
   const mt2=document.querySelector('.tab[data-tab="map"] .lbl');if(mt2)mt2.textContent=TW('tab');
 }
 function resetChildState(){Object.assign(S,{progress:{unlocked:1,best:{},xp:0},session:newSession(),sessions:[],classWords:[],zoom:[],lessons:[],pendingPhotos:0,scheduleState:null,transcripts:[],screen:{name:'map'},calDay:null,editLesson:null,shots:[]});_trk=null}
-function subjNames(){const me=(S.profile&&S.profile.child)||CHILD;if(me==='shaili')return [];const k='subjs:'+me;if(WORLD!=='ar'&&S.loaded){const a=[...new Set((S.lessons||[]).filter(l=>l&&l.subject&&!/אנגלית|english/i.test(l.subject)).map(l=>l.subject))];LS.set(k,a);return a}return LS.get(k,[])}
+/* גיל (8/12): עולם החשבון = איים מקבצי שיעור עם subject מתמטיקה/חשבון/גיאומטריה (במקום האיים הקבועים) */
+var isGM=()=>WORLD==='math'&&((S.profile&&S.profile.child)||CHILD)==='gil';
+var MATH_SUBJ=/^(מתמטיקה|חשבון|גיאומטריה|גאומטריה)$/;
+var gilMath=i=>((S.profile&&S.profile.child)||CHILD)==='gil'&&isSubjL(i)&&MATH_SUBJ.test(i.subject);
+function subjNames(){const me=(S.profile&&S.profile.child)||CHILD;if(me==='shaili')return [];const k='subjs:'+me;if(WORLD!=='ar'&&S.loaded){const a=[...new Set((S.lessons||[]).filter(l=>l&&l.subject&&!/אנגלית|english/i.test(l.subject)&&!(me==='gil'&&MATH_SUBJ.test(l.subject))).map(l=>l.subject))];LS.set(k,a);return a}return LS.get(k,[])}
 function worldsOf(){let w=(S.profile&&S.profile.worlds)||[{id:'en',label:'אנגלית'}];if(['gil','yuvik'].includes((S.profile&&S.profile.child)||CHILD)&&!w.some(x=>x.id==='math'))w=[...w,{id:'math',label:'חשבון'}];const sn=subjNames();if(sn.length)w=[...w.filter(x=>x.id!=='subj'),...sn.map(g=>({id:'subj:'+g,label:g.replace(/"/g,'״')}))];return w}
 function switchWorld(w){if(/^subj:/.test(w)){const g=w.slice(5);SUBJ=g;LS.set('subjSel:'+(CHILD||'yuvik'),g);if(WORLD==='subj'){render();document.querySelectorAll('#worldSwitch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id==='subj:'+g)));window.scrollTo(0,0);return}w='subj'}if(w===WORLD)return;WORLD=w;LS.set('world:'+(CHILD||'yuvik'),w);if(S.profile)S.profile={...S.profile,world:w};resetChildState();applyProfile();S.loaded=false;render();loadAll()}
 function switchChild(id){if(!isParent()||id===CHILD)return;CHILD=id;LS.set('child',id);WORLD='en';LS.set('world:'+id,'en');const ch=(S.children||[]).find(c=>c.id===id);S.profile={child:id,name:ch?ch.name:id,grade:ch?ch.grade:'',world:'en',worlds:[{id:'en',label:'אנגלית'}],features:{zoom:id==='yuvik',cal:true,camera:true,readtext:true}};LS.set('profile',S.profile);resetChildState();applyProfile();S.loaded=false;render();loadAll()}
@@ -975,7 +979,7 @@ function bookIslands(){
   return out.sort((a,b)=>(a.order||0)-(b.order||0)).map(i=>({...i,kind:'book',words:(i.words||[]).filter(w=>w&&w.en&&w.he),games:i.games||[],story:null,mistakes:[]}));
 }
 function allIslands(){
-  if(WORLD==='math')return isYM()?ymxIslands():mathFixedIslands();
+  if(WORLD==='math'&&!isGM())return isYM()?ymxIslands():mathFixedIslands();
   if(LANG()==='ar'){const list=[...arFixedIslands()];(S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.notice||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'נווה מדבר חדש',en:l.en||'',topic:l.topic||'מחומר שצילמת',words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'?'he':undefined,mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],created:l.created||''})});return list}
   const book=bookIslands();
   const legacy=!S.profile||S.profile.child==='yuvik';
@@ -983,7 +987,8 @@ function allIslands(){
   if(S.classWords.length>=4)list.push({id:'cove',kind:'class',name:'מפרץ המטמון',en:'Treasure Cove',topic:'מילים מהכיתה',words:S.classWords.map(w=>({en:w.en,he:w.he,ex:w.ex||''}))});
   dailyIslands().forEach(x=>list.push(x));
   (S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.notice||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'אי חדש',en:l.en||'',topic:l.topic||(l.source==='זום'?'משיעור הזום':'מחומר שצילמת'),words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'||(l.subject&&!/אנגלית|english/i.test(l.subject))?'he':undefined,subject:l.subject||'',terms:l.terms&&typeof l.terms==='object'?l.terms:{},mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],zoomId:l.zoomId||'',zoomDate:l.zoomDate||'',howto:typeof l.howto==='string'?l.howto:'',howtoTitle:l.howtoTitle||'',order:+l.order||0,simple:!!l.simple,write:!!l.write,examOnly:!!l.examOnly,exam:l.exam&&typeof l.exam==='object'?l.exam:null,created:l.created||''})});
-  if(WORLD==='subj'){const g=curSubj();return list.filter(i=>isSubjL(i)&&(!g||i.subject===g))}
+  if(isGM())return list.filter(gilMath);
+  if(WORLD==='subj'){const g=curSubj();return list.filter(i=>isSubjL(i)&&!gilMath(i)&&(!g||i.subject===g))}
   if(!SHL())return list.filter(i=>!isSubjL(i));
   return list;
 }
@@ -1009,6 +1014,7 @@ function tracks(){
   if(_trk)return _trk;
   const all=allIslands();const book=all.filter(i=>i.kind==='book');
   if(WORLD==='math'&&isYM()){const list=ymxIslands(),active=list.find(i=>!isDone(i))||list[list.length-1];_trk=[{k:'ymx',t:'חשבון: מספרים מכוונים',ic:'🔢',flag:'#7fd0ff',none:'כל איי החשבון נכבשו! 🎉',active,done:list.filter(i=>isDone(i)&&i!==active),started:[],queue:list.filter(i=>i!==active&&!isDone(i))}];return _trk}
+  if(isGM()){_trk=[];subjTrk(all,true);return _trk}
   if(WORLD==='math'){_trk=MATH_TRACKS.map(t=>{const isl=mathFixedIslands().find(x=>x.track===t.k);return {...t,fixed:1,active:isl,done:[],started:[],queue:[],none:''}});return _trk}
   if(LANG()==='ar'){const byC=(a,b)=>String(a.created||'').localeCompare(String(b.created||''));const F=arFixedIslands();
     const T=[{k:'letters',t:'אותיות',ic:'🔤',flag:'#f2a93b',fixed:1,list:[F[0]]},{k:'numbers',t:'מספרים',ic:'🔢',flag:'#2f8a63',fixed:1,list:[F[1]]},{k:'class',t:'מהכיתה',ic:'🏫',flag:'#d8572a',none:'כל נווי המדבר נכבשו!',empty:'יופיע כשיעלה צילום מהכיתה',list:all.filter(i=>i.kind==='lesson').sort(byC)}];
@@ -1046,11 +1052,11 @@ function tracks(){
   const dc=dailyCurrent();if(dc)_trk.push({k:'daily',t:'סיפור יומי',ic:'📖',flag:'#f0c35e',active:dc.isl,done:[],started:[],queue:[],quiet:true,dailyDone:dc.doneToday,dailyLast:dc.last,none:''});
   return _trk;
 }
-function subjTrk(all){const byC=(a,b)=>String(a.created||'').localeCompare(String(b.created||''));const L=all.filter(isSubjL).sort(byC);const ex=L.filter(i=>i.source==='מבחן'),rest=L.filter(i=>i.source!=='מבחן');
+function subjTrk(all,byName){const byC=(a,b)=>String(a.created||'').localeCompare(String(b.created||''));const L=all.filter(isSubjL).sort(byC);const ex=L.filter(i=>i.source==='מבחן'),rest=L.filter(i=>i.source!=='מבחן');
   // כל האיים של המקצוע פתוחים יחד (כל אי במסלול משלו); המבחן בסוף
-  [...rest,...ex].forEach((i,k)=>{const g=i.subject,isEx=i.source==='מבחן';const [ic,flag]=isEx?['📝','#f2a93b']:(SUBJ_IC[g]||['📘','#e8c46a']);_trk.push({k:'subj'+k,t:isEx?'מבחן '+g.replace(/"/g,'״'):g.replace(/"/g,'״'),ic,flag,none:'',active:i,replay:isDone(i),done:[],started:[],queue:[]})})}
+  [...rest,...ex].forEach((i,k)=>{const g=i.subject,isEx=i.source==='מבחן';const [ic,flag]=isEx?['📝','#f2a93b']:(SUBJ_IC[g]||['📘','#e8c46a']);_trk.push({k:'subj'+k,t:byName?(i.name||g):isEx?'מבחן '+g.replace(/"/g,'״'):g.replace(/"/g,'״'),ic,flag,none:'',active:i,replay:isDone(i),done:[],started:[],queue:[]})})}
 /* ---- שי־לי: מסלול לכל מקצוע לפי הנושא שהועלה, ועד שני ריקודים פתוחים בכל מקצוע ---- */
-const SUBJ_IC={'אנגלית':['🇬🇧','#ff6fb5'],'עברית':['📝','#b98cff'],'חשבון':['🔢','#ffcf4a'],'מתמטיקה':['🔢','#ffcf4a'],'מדעים':['🔬','#4fd1c5'],'פיזיקה':['⚛️','#7c9cff'],'לשון':['✍️','#ff9f6b'],'היסטוריה':['🏛️','#f2a93b'],'תנ"ך':['📜','#e8c46a'],'גאוגרפיה':['🌍','#5ab0ff'],'מולדת':['🗺️','#5ab0ff'],'ערבית':['🌙','#ff8a65'],'ספרות':['📚','#ff9fd0'],'אזרחות':['⚖️','#7fb7ff'],'נגינה':['🎹','#5fd0a0'],'כימיה וביולוגיה':['🧪','#3fd08f'],'כימיה':['🧪','#3fd08f'],'ביולוגיה':['🧬','#7bd66a'],'מוזיקה':['🎹','#5fd0a0']};
+const SUBJ_IC={'אנגלית':['🇬🇧','#ff6fb5'],'עברית':['📝','#b98cff'],'חשבון':['🔢','#ffcf4a'],'מתמטיקה':['🔢','#ffcf4a'],'גיאומטריה':['📐','#7fd0ff'],'מדעים':['🔬','#4fd1c5'],'פיזיקה':['⚛️','#7c9cff'],'לשון':['✍️','#ff9f6b'],'היסטוריה':['🏛️','#f2a93b'],'תנ"ך':['📜','#e8c46a'],'גאוגרפיה':['🌍','#5ab0ff'],'מולדת':['🗺️','#5ab0ff'],'ערבית':['🌙','#ff8a65'],'ספרות':['📚','#ff9fd0'],'אזרחות':['⚖️','#7fb7ff'],'נגינה':['🎹','#5fd0a0'],'כימיה וביולוגיה':['🧪','#3fd08f'],'כימיה':['🧪','#3fd08f'],'ביולוגיה':['🧬','#7bd66a'],'מוזיקה':['🎹','#5fd0a0']};
 const SUBJ_LIST=['אנגלית','עברית','חשבון','מדעים','היסטוריה','תנ"ך','גאוגרפיה','ספרות'];
 const isSubjL=i=>i.kind==='lesson'&&!!i.subject&&!/אנגלית|english/i.test(i.subject);
 const subjOf=i=>i.subject||(i.lang==='he'?'עברית':'אנגלית');

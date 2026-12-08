@@ -1,5 +1,6 @@
 # Changes
 
+- v93 (8/12): Gil's math world = lessons with subject מתמטיקה/חשבון/גיאומטריה (`isGM`, `gilMath`), one track per island named after it, exam last; old fixed islands (fractions, geo) no longer shown for Gil; those subjects get no separate subject tab for her.
 - v92 (1/12): `open` game rotating sets: `sets:[[q…] per topic]` → one question per topic, set index in LS `opR:<island>:<game>` advances each time the card is finished. Ariel chemistry exam part ט׳: 7 topics × 4 questions.
 - v91 (1/12): new game `open` (open questions): child writes/dictates an answer, checked against key points (`keys:[{t,k:[alternatives, 'a+b' = all]}]`), 'כתבתי את זה במילים אחרות' self-mark, model answer shown. Ariel chemistry exam: part ט׳ open questions (30 pts).
 - v90 (30/11): subject icons 🧪 'כימיה וביולוגיה'/'כימיה', 🧬 'ביולוגיה'. Ariel: new subject tab כימיה וביולוגיה (lessons `ariel-chem-*`: 4 islands + summary exam).
