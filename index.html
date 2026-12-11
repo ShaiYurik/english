@@ -8,7 +8,27 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(){var r='child',c='';try{r=JSON.parse(localStorage.getItem('voy:role'))||r;c=JSON.parse(localStorage.getItem('voy:child'))||c}catch(e){}var m=r==='viewer'?['manifest-report.webmanifest','דוח']:r==='parent'?['manifest-boss.webmanifest','Boss']:c==='gil'?['manifest-gil.webmanifest','GilGul']:c==='ariel'?['manifest-ariel.webmanifest','Ariel']:c==='shaili'?['manifest-shaili.webmanifest','Shai-Li']:c==='yuvik'?['manifest.webmanifest','Yuvik']:['manifest-app.webmanifest','לומדים בכיף'];document.write('<meta name="apple-mobile-web-app-title" content="'+m[1]+'"><link rel="manifest" href="'+m[0]+'">')})()</script>
+<script>
+/* הגדרות הילדים: כל מה שהיה כתוב בקוד כ־child==='…' מרוכז כאן.
+   ילד חדש = רשומה חדשה כאן (ובהמשך: שורה במסד הנתונים של השרת, מסך המנהל).
+   skin: עיצוב העולם · short: שם קצר במסך הבית · manifest: קובץ האייקון
+   male: ממשק בלשון זכר · quietAnswers: בלי משחק זיכרון ובלי הקראה אוטומטית של תשובות
+   mathWorld: לשונית חשבון · mathFromLessons: עולם החשבון בנוי מקבצי שיעור ב־Drive
+   oneMap: כל המקצועות במפה אחת (בלי לשוניות מקצוע) · zoom: שיעורי זום
+   legacyExamDate: באנר מבחן לפי EXAM_DATE הישן כשאין מבחן קרוב ברשימה
+   legacyTracks: מסלולי ספר האנגלית הישנים · voyage: הסירה המצטברת בים · ymMath: איי הכנה בחשבון (YMX)
+   goalMin: יעד דקות יומי (ברירת מחדל 5) · classSlots: כמה איי כיתה פתוחים בבת אחת (ברירת מחדל 1)
+   מפתחות localStorage עם 'yuvik' כברירת מחדל נשארים כמו שהם, כדי לא לאבד נתונים שמורים. */
+var KIDS={
+  yuvik:  {skin:'sea',    short:'Yuvik',   manifest:'manifest.webmanifest',         quietAnswers:true, mathWorld:true, zoom:true, legacyExamDate:true, legacyTracks:true, voyage:true, ymMath:true},
+  gil:    {skin:'tennis', short:'GilGul',  manifest:'manifest-gil.webmanifest',     mathWorld:true, mathFromLessons:true, goalMin:4, classSlots:2},
+  ariel:  {skin:'shop',   short:'Ariel',   manifest:'manifest-ariel.webmanifest',   classSlots:2},
+  shaili: {skin:'dance',  short:'Shai-Li', manifest:'manifest-shaili.webmanifest',  oneMap:true, classSlots:2},
+  yonatan:{skin:'city',   short:'Yonatan', manifest:'manifest-yonatan.webmanifest', male:true}
+};
+function KID(id){if(id===undefined){try{id=(S.profile&&S.profile.child)||CHILD}catch(e){id=''}}return KIDS[id]||{}}
+</script>
+<script>(function(){var r='child',c='';try{r=JSON.parse(localStorage.getItem('voy:role'))||r;c=JSON.parse(localStorage.getItem('voy:child'))||c}catch(e){}var m=r==='viewer'?['manifest-report.webmanifest','דוח']:r==='parent'?['manifest-boss.webmanifest','Boss']:KIDS[c]&&KIDS[c].manifest?[KIDS[c].manifest,KIDS[c].short]:['manifest-app.webmanifest','לומדים בכיף'];document.write('<meta name="apple-mobile-web-app-title" content="'+m[1]+'"><link rel="manifest" href="'+m[0]+'">')})()</script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -549,7 +569,7 @@ function procList(){if(!S.pendingPhotos)return [];return LS.get(PRK(),[]).filter
 function procSubjects(){return [...new Set(procList().map(x=>x.s||''))]}
 function procBannerHTML(){if(isParent()||!S.pendingPhotos)return '';const subs=procSubjects().filter(Boolean);const n=S.pendingPhotos;
   return `<div class="newbanner procb"><span class="gift">⏳</span><span>${SHL()?'הריקוד החדש שלך בהכנה!':'החומר ששלחת בעיבוד'}<small>${n===1?'קובץ אחד מחכה':n+' קבצים מחכים'}${subs.length?' · '+subs.map(esc).join(', '):''} · ${SHL()?'כשהוא מוכן הוא יופיע בסטודיו 💃':'כשהוא מוכן הוא יופיע כאי חדש במפה'}</small></span></div>`}
-function SHL(){return !!(typeof S!=='undefined'&&S.profile&&S.profile.child==='shaili')}
+function SHL(){return !!(typeof S!=='undefined'&&S.profile&&KID(S.profile.child).oneMap)}
 const LS={get(k,d){try{const v=localStorage.getItem('voy:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('voy:'+k,JSON.stringify(v))}catch(e){}}};
 let KEY=LS.get('key','');
 const STANDALONE=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
@@ -568,7 +588,7 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='93';
+const APP_VERSION='94';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -721,7 +741,7 @@ const ISLANDS=[
 const PAIRS=[['ship','sheep'],['live','leave'],['sit','seat'],['cap','cup'],['hat','hot'],['full','fool'],['walk','work'],['bed','bad'],['think','sink'],['very','berry'],['fill','feel'],['pen','pan']];
 const GOAL_MIN=30, SEG_MIN=5, MAX_REC_MIN=70;
 // היעד היומי: משימות (תחנות שהושלמו), לא דקות. תרגילים = כל השאלות בתחנות האלה
-const GOAL_T=()=>((S.profile&&S.profile.child)||CHILD)==='gil'?4:5;
+const GOAL_T=()=>KID().goalMin||5;
 const tasksOf=s=>((s&&s.activities)||[]).length;
 const exOf=s=>((s&&s.activities)||[]).reduce((n,a)=>n+(a.total||0),0);
 
@@ -756,14 +776,14 @@ const SR_LANG=()=>LANG()==='ar'?'ar-SA':'en-US';
 const LETTER_RE=()=>HEI()?/[^\u0590-\u05FF0-9'"-]/g:LANG()==='ar'?/[^\u0621-\u064A\u0660-\u0669]/g:/[^A-Za-z0-9'-]/g;
 const plainW=w=>LANG()==='ar'?String(w).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[^\u0621-\u064A]/g,''):String(w).toLowerCase();
 const spellable=w=>LANG()==='ar'?(()=>{const p=plainW(w);return p.length>=2&&p.length<=8&&!/\s/.test(String(w).trim())})():/^[a-z]{3,10}$/i.test(w);
-const THEME=()=>WORLD==='ar'?'desert':S.profile&&S.profile.child==='yonatan'?'city':S.profile&&S.profile.child==='gil'?'tennis':S.profile&&S.profile.child==='ariel'?'shop':S.profile&&S.profile.child==='shaili'?'dance':'sea';
+const THEME=()=>WORLD==='ar'?'desert':(S.profile&&KID(S.profile.child).skin)||'sea';
 const GENDER_PH=[['את בעננים','אתה בעננים'],['את קוראת','אתה קורא'],['ברוכה הבאה','ברוך הבא'],['כשתסיימי','כשתסיים']];
 const GENDER_W={'קוראת':'קורא','נסי':'נסה','ונסי':'ונסה','לחצי':'לחץ','בחרי':'בחר','מוכנה':'מוכן','אלופה':'אלוף','חשבי':'חשוב','וחשבי':'וחשוב','בואי':'בוא','מצאי':'מצא','צלמי':'צלם','כשתצלמי':'כשתצלם','קראי':'קרא','שמעי':'שמע','ותשמעי':'ותשמע','הקשיבי':'הקשב','כתבי':'כתוב','השלימי':'השלם','דלגי':'דלג','בטוחה':'בטוח','תותחית':'תותח','שתסיימי':'שתסיים','תסגרי':'תסגור','תעברי':'תעבור','תפתחי':'תפתח','תפספסי':'תפספס','שתתרגלי':'שתתרגל','ותקבלי':'ותקבל','שתכבשי':'שתכבוש','הפכי':'הפוך','ושימי':'ושים','השמיטי':'השמט','מסיימת':'מסיים','יכולה':'יכול','מנצחת':'מנצח','קפטנית':'קפטן','גיבורה':'גיבור','תתרגלי':'תתרגל','תצלמי':'תצלם','תלחצי':'תלחץ','תבחרי':'תבחר','תקראי':'תקרא','תכתבי':'תכתוב','תנסי':'תנסה','חזרי':'חזור','שאת':'שאתה','עשתה':'עשה','שלה':'שלו','אצלה':'אצלו'};
 const GENDER_RE=new RegExp('(^|[^\u05d0-\u05ea])([ושכה]?)('+Object.keys(GENDER_W).map(w=>w.replace(/[?]/g,'\\?')).join('|')+')(?![\u05d0-\u05ea])','g');
 function genderText(t){if(!t||!/[\u05d0-\u05ea]/.test(t))return t;let o=t;GENDER_PH.forEach(([a,b])=>{if(o.includes(a))o=o.split(a).join(b)});return o.replace(GENDER_RE,(m,pre,pf,w)=>pre+pf+GENDER_W[w])}
 function genderFix(root){try{if(!MALE()||!root)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){const p=n.parentNode;if(p&&(p.closest('.en')||p.tagName==='SCRIPT'||p.tagName==='STYLE'))continue;const v=n.nodeValue,g=genderText(v);if(g!==v)n.nodeValue=g}}catch(e){}}
 try{new MutationObserver(ms=>{if(!MALE())return;ms.forEach(m=>{if(m.type==='characterData')genderFix(m.target.parentNode);else m.addedNodes.forEach(x=>genderFix(x.nodeType===3?x.parentNode:x))})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
-const MALE=()=>((S.profile&&S.profile.child)||CHILD)==='yonatan'||!!(S.profile&&S.profile.gender==='m');
+const MALE=()=>!!KID().male||!!(S.profile&&S.profile.gender==='m');
 const WORDS={city:{day:'המשימות של היום',done:'סיימת את כל המשימות היום! ',goal:'היום נגמר אחרי {G} משימות. ',newT:'משימה חדשה בעיר!',go:'יוצאים לדרך 🚗',late:'יאללה 🚗',arch:'🏆 משימות שסיימת',back:'חזרה לעיר',win:'MISSION PASSED!',full:'MISSION PASSED · RESPECT +',flags:'🌴🚗🌴',tab:'עיר',loading:'מתניעים את האוטו…',waits:'מחכה לך',isl:'המשימה'},
   sea:{day:'המסע היומי',done:'הגעת לנמל היום. ',goal:'הספינה מגיעה לנמל אחרי {G} משימות. ',newT:'אי חדש מחכה לך!',go:'להפליג ⛵',late:'יאללה ⛵',arch:'🏆 איים שכבשת',back:'חזרה למפה',win:'כבשת את האי!',full:'האי הושלם במלואו!',flags:'🏝️⚓🏝️',tab:'מפה',loading:'מכינים את הספינה…',waits:'מחכה לך',isl:'האי'},
   desert:{day:'המסע במדבר',done:'הגעת לנווה המדבר היום! ',goal:'השיירה מגיעה לנווה המדבר אחרי {G} משימות. ',newT:'נווה מדבר חדש מחכה לך!',go:'לרכוב 🐪',late:'יאללה 🐪',arch:'🏆 נווי מדבר שכבשת',back:'חזרה למדבר',win:'כבשת את נווה המדבר!',full:'נווה המדבר הושלם במלואו!',flags:'🌴🐪🌴',tab:'מדבר',loading:'מעמיסים את הגמלים…',waits:'מחכה לך',isl:'נווה המדבר'},
@@ -777,7 +797,7 @@ const EB=k=>(WORLD==='math'||WORLD==='subj')&&k!=='anc'?EBH[k]:(EBW[THEME()]||EB
 const feat=k=>!S.profile||!S.profile.features||S.profile.features[k]!==false;
 const kidName=()=>S.profile&&S.profile.name?S.profile.name:'';
 function applyProfile(){
-  const n=kidName();const short=isViewer()?'דוח '+n:isParent()?'Boss':(S.profile&&S.profile.child==='gil')?'GilGul':(S.profile&&S.profile.child==='ariel')?'Ariel':(S.profile&&S.profile.child==='shaili')?'Shai-Li':(S.profile&&S.profile.child==='yuvik')?'Yuvik':(S.profile&&S.profile.child==='yonatan')?'Yonatan':(kidName()||'לומדים בכיף');
+  const n=kidName();const short=isViewer()?'דוח '+n:isParent()?'Boss':(S.profile&&KID(S.profile.child).short)||(kidName()||'לומדים בכיף');
   document.title=isViewer()?'הדוח של '+n:'לומדים בכיף · '+(isParent()?'Boss':n);const h=document.querySelector('.brand h1');if(h)h.textContent='לומדים בכיף';
   const sub=document.querySelector('.brand .who');if(sub)sub.textContent=isViewer()?'הדוח של '+n:isParent()?'Boss · '+n:n;
   document.documentElement.dataset.theme=THEME();document.documentElement.dataset.lang=LANG();
@@ -791,13 +811,13 @@ function applyProfile(){
 }
 function resetChildState(){Object.assign(S,{progress:{unlocked:1,best:{},xp:0},session:newSession(),sessions:[],classWords:[],zoom:[],lessons:[],pendingPhotos:0,scheduleState:null,transcripts:[],screen:{name:'map'},calDay:null,editLesson:null,shots:[]});_trk=null}
 /* גיל (8/12): עולם החשבון = איים מקבצי שיעור עם subject מתמטיקה/חשבון/גיאומטריה (במקום האיים הקבועים) */
-var isGM=()=>WORLD==='math'&&((S.profile&&S.profile.child)||CHILD)==='gil';
+var isGM=()=>WORLD==='math'&&!!KID().mathFromLessons;
 var MATH_SUBJ=/^(מתמטיקה|חשבון|גיאומטריה|גאומטריה)$/;
-var gilMath=i=>((S.profile&&S.profile.child)||CHILD)==='gil'&&isSubjL(i)&&MATH_SUBJ.test(i.subject);
-function subjNames(){const me=(S.profile&&S.profile.child)||CHILD;if(me==='shaili')return [];const k='subjs:'+me;if(WORLD!=='ar'&&S.loaded){const a=[...new Set((S.lessons||[]).filter(l=>l&&l.subject&&!/אנגלית|english/i.test(l.subject)&&!(me==='gil'&&MATH_SUBJ.test(l.subject))).map(l=>l.subject))];LS.set(k,a);return a}return LS.get(k,[])}
-function worldsOf(){let w=(S.profile&&S.profile.worlds)||[{id:'en',label:'אנגלית'}];if(['gil','yuvik'].includes((S.profile&&S.profile.child)||CHILD)&&!w.some(x=>x.id==='math'))w=[...w,{id:'math',label:'חשבון'}];const sn=subjNames();if(sn.length)w=[...w.filter(x=>x.id!=='subj'),...sn.map(g=>({id:'subj:'+g,label:g.replace(/"/g,'״')}))];return w}
+var gilMath=i=>!!KID().mathFromLessons&&isSubjL(i)&&MATH_SUBJ.test(i.subject);
+function subjNames(){const me=(S.profile&&S.profile.child)||CHILD;if(KID(me).oneMap)return [];const k='subjs:'+me;if(WORLD!=='ar'&&S.loaded){const a=[...new Set((S.lessons||[]).filter(l=>l&&l.subject&&!/אנגלית|english/i.test(l.subject)&&!(KID(me).mathFromLessons&&MATH_SUBJ.test(l.subject))).map(l=>l.subject))];LS.set(k,a);return a}return LS.get(k,[])}
+function worldsOf(){let w=(S.profile&&S.profile.worlds)||[{id:'en',label:'אנגלית'}];if(KID().mathWorld&&!w.some(x=>x.id==='math'))w=[...w,{id:'math',label:'חשבון'}];const sn=subjNames();if(sn.length)w=[...w.filter(x=>x.id!=='subj'),...sn.map(g=>({id:'subj:'+g,label:g.replace(/"/g,'״')}))];return w}
 function switchWorld(w){if(/^subj:/.test(w)){const g=w.slice(5);SUBJ=g;LS.set('subjSel:'+(CHILD||'yuvik'),g);if(WORLD==='subj'){render();document.querySelectorAll('#worldSwitch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id==='subj:'+g)));window.scrollTo(0,0);return}w='subj'}if(w===WORLD)return;WORLD=w;LS.set('world:'+(CHILD||'yuvik'),w);if(S.profile)S.profile={...S.profile,world:w};resetChildState();applyProfile();S.loaded=false;render();loadAll()}
-function switchChild(id){if(!isParent()||id===CHILD)return;CHILD=id;LS.set('child',id);WORLD='en';LS.set('world:'+id,'en');const ch=(S.children||[]).find(c=>c.id===id);S.profile={child:id,name:ch?ch.name:id,grade:ch?ch.grade:'',world:'en',worlds:[{id:'en',label:'אנגלית'}],features:{zoom:id==='yuvik',cal:true,camera:true,readtext:true}};LS.set('profile',S.profile);resetChildState();applyProfile();S.loaded=false;render();loadAll()}
+function switchChild(id){if(!isParent()||id===CHILD)return;CHILD=id;LS.set('child',id);WORLD='en';LS.set('world:'+id,'en');const ch=(S.children||[]).find(c=>c.id===id);S.profile={child:id,name:ch?ch.name:id,grade:ch?ch.grade:'',world:'en',worlds:[{id:'en',label:'אנגלית'}],features:{zoom:!!KID(id).zoom,cal:true,camera:true,readtext:true}};LS.set('profile',S.profile);resetChildState();applyProfile();S.loaded=false;render();loadAll()}
 function setRole(r){
   r=r==='parent'?'parent':r==='viewer'?'viewer':'child';
   if(r===S.role)return;
@@ -982,7 +1002,7 @@ function allIslands(){
   if(WORLD==='math'&&!isGM())return isYM()?ymxIslands():mathFixedIslands();
   if(LANG()==='ar'){const list=[...arFixedIslands()];(S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.notice||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'נווה מדבר חדש',en:l.en||'',topic:l.topic||'מחומר שצילמת',words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'?'he':undefined,mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],created:l.created||''})});return list}
   const book=bookIslands();
-  const legacy=!S.profile||S.profile.child==='yuvik';
+  const legacy=!S.profile||!!KID(S.profile.child).legacyTracks;
   const list=book.length?book:legacy?ISLANDS.map(i=>({...i,kind:'base'})):[];
   if(S.classWords.length>=4)list.push({id:'cove',kind:'class',name:'מפרץ המטמון',en:'Treasure Cove',topic:'מילים מהכיתה',words:S.classWords.map(w=>({en:w.en,he:w.he,ex:w.ex||''}))});
   dailyIslands().forEach(x=>list.push(x));
@@ -1021,7 +1041,7 @@ function tracks(){
     _trk=T.map(t=>{const list=t.list;const active=t.fixed?list[0]:list.find(i=>!isDone(i))||null;const done=t.fixed?[]:list.filter(isDone);const started=t.fixed?[]:list.filter(i=>i!==active&&!isDone(i)&&S.progress.best[i.id]);const queue=t.fixed?[]:list.filter(i=>i!==active&&!isDone(i)&&!S.progress.best[i.id]);return {...t,active,done,started,queue,none:list.length?t.none:t.empty}});return _trk}
   if(WORLD==='subj'){_trk=[];subjTrk(all);return _trk}
   if(SHL()){_trk=subjectTracks(all);const dc=dailyCurrent();if(dc)_trk.push({k:'daily',t:'סיפור יומי',ic:'📖',flag:'#f0c35e',active:dc.isl,done:[],started:[],queue:[],quiet:true,dailyDone:dc.doneToday,dailyLast:dc.last,none:''});return _trk}
-  if(!book.length&&!all.some(i=>i.kind==='lesson')&&(!S.profile||S.profile.child==='yuvik')){_trk=null;return null}
+  if(!book.length&&!all.some(i=>i.kind==='lesson')&&(!S.profile||!!KID(S.profile.child).legacyTracks)){_trk=null;return null}
   const byC=(a,b)=>String(a.created||'').localeCompare(String(b.created||''));
   const lists={
     he:all.filter(i=>i.kind==='lesson'&&i.lang==='he'&&!isSubjL(i)).sort(byC),
@@ -1069,7 +1089,7 @@ function subjectTracks(all){const byC=(a,b)=>String(a.created||'').localeCompare
     if(open[1])out.push({...base,k:'s'+gi+'b',lane:2,active:open[1],done:[],started:[],queue:[]})});
   const ps=procSubjects();if(ps.length){const keys=Object.keys(groups);ps.forEach((g0,pi)=>{const g=g0||'חומר חדש';const gi=keys.indexOf(g);const [ic,flag]=SUBJ_IC[g]||['🎶',PAL[(gi<0?keys.length+pi:gi)%PAL.length]];out.push({k:'p'+pi,t:g,ic,flag,proc:true,active:null,done:[],started:[],queue:[],none:'⏳ בהכנה… יופיע כאן בקרוב'})})}
   return out}
-const classSlots=()=>['gil','ariel','shaili'].includes((S.profile&&S.profile.child)||CHILD)?2:1;
+const classSlots=()=>KID().classSlots||1;
 const activeIds=()=>{const T=tracks();return T?T.filter(t=>t.active).map(t=>t.active.id):[]};
 const daysSince=d=>d?Math.max(0,Math.round((new Date(today())-new Date(d))/864e5)):0;
 function waitInfo(i){const p=S.progress;const since=(p.activeSince||{})[i.id];const touch=(p.touch||{})[i.id];const last=[since,touch].filter(Boolean).sort().pop();return {days:daysSince(last),touched:!!(touch||p.best[i.id])}}
@@ -1090,7 +1110,7 @@ function zoomStatusHTML(z){const n=(z.recs||[]).length;if(!n&&!zoomIsland(z))ret
   const isl=zoomIsland(z);const tr=(S.transcripts||[]).some(t=>t.includes(z.date));
   const st=isl?`<span class="pill ok">🏝 נפתח אי: ${esc(isl.name)}</span>`:tr?'<span class="pill">📝 תומלל · האי בהכנה</span>':'<span class="pill warn">⏳ ממתין לעיבוד</span>';
   return `<div class="zstat">${n?`<span>🎙 הוקלטו כ־${n*5} דקות (${n} חלקים)</span>`:''}${st}</div>`}
-const YUV=()=>((S.profile&&S.profile.child)||CHILD)==='yuvik';  // יובל: בלי משחק זיכרון ובלי הקראה אוטומטית של תשובות (בקשת ההורה 27/11)
+const YUV=()=>!!KID().quietAnswers;  // יובל: בלי משחק זיכרון ובלי הקראה אוטומטית של תשובות (בקשת ההורה 27/11)
 function stationsOf(i){
   const st=[];const b=S.progress.best[i.id]||{};const w=i.words||[];
   const pct=k=>b[k]!=null?b[k]+'%':'';
@@ -1173,7 +1193,7 @@ function meterHTML(){
   </section>`;
 }
 function examHTML(){
-  const ne=nextExams().find(e=>LANG()==='ar'?/ערבית|arabic/i.test(e.subject):/אנגלית|english/i.test(e.subject));if(!ne&&LANG()==='ar')return '';if(!ne&&S.profile&&S.profile.child!=='yuvik')return '';const ds=ne?ne.date:EXAM_DATE;
+  const ne=nextExams().find(e=>LANG()==='ar'?/ערבית|arabic/i.test(e.subject):/אנגלית|english/i.test(e.subject));if(!ne&&LANG()==='ar')return '';if(!ne&&S.profile&&!KID(S.profile.child).legacyExamDate)return '';const ds=ne?ne.date:EXAM_DATE;
   const [y,m,d]=ds.split('-').map(Number);const ex=new Date(y,m-1,d);const t=new Date();t.setHours(0,0,0,0);
   const days=Math.round((ex-t)/864e5);if(days<0)return '';
   const subj=LANG()==='ar'?'ערבית':'אנגלית';
@@ -1186,7 +1206,7 @@ function streakDays(){
   while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
   return n;
 }
-function voyageOn(){return !isParent()&&WORLD==='en'&&((S.profile&&S.profile.child)||CHILD)==='yuvik'}
+function voyageOn(){return !isParent()&&WORLD==='en'&&!!KID().voyage}
 function totalTasks(){const t=today();return (S.sessions||[]).filter(x=>x&&x.date!==t).reduce((n,x)=>n+tasksOf(x),0)+tasksOf(S.session)}
 function updateMeter(){
   const n=$('#mNum');if(!n)return;
@@ -2731,7 +2751,7 @@ function mathFixedIslands(){
 /* ============ YUVAL MATH: a guided path to the test (מבחן 18.11) ============ */
 // עולם חשבון של יובל: מסלול שלבים, בכל שלב כרטיסייה אחת לתרגול עם רמות, רמזים, פתרון מלא וזיהוי סוג הטעות.
 // הכול בצד הלקוח. ההתקדמות נשמרת ב-S.progress.ym (נשמר יחד עם עולם האנגלית שלה).
-const isYM=()=>WORLD==='math'&&((S.profile&&S.profile.child)||CHILD)==='yuvik';
+const isYM=()=>WORLD==='math'&&!!KID().ymMath;
 const YM_TEST={date:'2026-11-18',label:'רביעי 18.11'};
 const MI='−';
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));

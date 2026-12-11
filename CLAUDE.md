@@ -16,6 +16,9 @@ More than one conversation may work on it, so **never overwrite someone else's w
 6. If the change needs the Apps Script server too: first push status.json with `"updating": true`
    (the app shows "האפליקציה מתעדכנת"), deploy the server, then push the client with `"updating": false`.
 
+## Per-child settings (since v94)
+Never add `child==='…'` checks. Child-specific behavior lives in the `KIDS` table at the top of index.html; read it with `KID()` (current child) or `KID(id)`. To add a child: add a `KIDS` entry (skin, short, manifest + flags), its manifest/icons, and its `EXPECT` line in tools/smoke.js. Lesson files can be checked with `node tools/validate-lesson.js file.json` before upload.
+
 ## What must always exist (tools/smoke.js checks it)
 - yuvik: worlds `en` (sea theme), `ar` (desert theme, Arabic) and `math` (since v74 a normal island map: track `ymx` = queue of client-side Hebrew islands `YMX` (`ymx-1..6`, from her test-prep sheets), one open at a time. The old `YM_STAGES` path is retired by the parent's request — code still in index.html but not shown).
 - gil: worlds `en` (tennis theme) and `math`. Since v93 (parent 8/12) her math world shows Drive lessons with `subject` מתמטיקה/חשבון/גיאומטריה (`isGM`/`gilMath`, Hebrew islands, track per island, exam last); the old `mathFixedIslands` are not shown for her. To replace her math topic: trash the old `gil-*` math lessons and upload new ones.
