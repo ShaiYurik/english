@@ -1,0 +1,25 @@
+# לומדים בכיף: הגדרות השרת ב־Cloudflare
+# אין כאן סודות. מפתחות (VAPID, Claude API) נשמרים ב־Cloudflare כ־secrets:
+#   npx wrangler secret put NAME
+name = "lomdim"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+SERVER_VERSION = "1"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lomdim"
+database_id = "0b0e083e-025d-4809-838f-33c531e0f3c2"
+migrations_dir = "migrations"
+
+# צילומים: יופעל אחרי שמפעילים R2 בלוח הבקרה של Cloudflare
+# [[r2_buckets]]
+# binding = "UPLOADS"
+# bucket_name = "lomdim-uploads"
+
+# תזמונים: יופעלו בשלב ב (התזכורת של 21:00 בשעון ישראל וכו')
+# [triggers]
+# crons = []
