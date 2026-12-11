@@ -27,9 +27,12 @@ function validateLesson(L) {
 
   // קבצים מיוחדים: הודעה / סבבים נוספים לאי קיים
   if (L.notice !== undefined) {
-    if (!isStr(L.notice)) err('notice: צריך טקסט');
-    if (!['child', 'viewer', 'all'].includes(L.who)) err("who: צריך להיות child / viewer / all");
-    if (L.until && isNaN(Date.parse(L.until))) err('until: תאריך לא תקין');
+    // הודעה: {id, notice: {text, who: child|viewer|all, until: YYYY-MM-DD}}
+    const N = L.notice || {};
+    if (!isStr(L.id)) err('id: חסר');
+    if (!isStr(N.text)) err('notice.text: חסר');
+    if (N.who !== undefined && !['child', 'viewer', 'all'].includes(N.who)) err('notice.who: child / viewer / all');
+    if (N.until !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(N.until)) err('notice.until: תאריך בפורמט YYYY-MM-DD');
     return { errors, warnings, kind: 'notice' };
   }
   if (L.roundsFor !== undefined) {

@@ -4,6 +4,8 @@
 const { chromium } = require('playwright');
 const BASE = (process.argv[2] || 'https://shaiyurik.github.io/english/').replace(/\/?$/, '/');
 const lesson = { id: 'smoke', name: 'בדיקה', source: 'כיתה', created: '2026-01-01', words: [{ en: 'cat', he: 'חתול' }, { en: 'dog', he: 'כלב' }, { en: 'sun', he: 'שמש' }, { en: 'sea', he: 'ים' }], games: [{ kind: 'pairs', title: 'זיכרון', pairs: [['cat', 'חתול'], ['dog', 'כלב']] }] };
+// Gil's math world shows only lessons with a math subject (v93), so the mock needs one
+const mathLesson = { id: 'smoke-math', name: 'בדיקת חשבון', subject: 'גיאומטריה', lang: 'he', source: 'כיתה', created: '2026-01-01', games: [{ kind: 'mc', title: 'בדיקה', items: [{ q: 'כמה צלעות יש לריבוע?', o: ['4', '3'], a: 0 }] }] };
 const prof = {
   yuvik: { child: 'yuvik', name: 'יוביק', grade: 'ז׳', features: { zoom: true, cal: true, camera: true, readtext: true }, world: 'en', worlds: [{ id: 'en', label: 'אנגלית' }, { id: 'ar', label: 'ערבית' }] },
   gil: { child: 'gil', name: 'גיל', grade: 'ה׳', features: { zoom: false, cal: true, camera: true, readtext: true }, world: 'en', worlds: [{ id: 'en', label: 'אנגלית' }] },
@@ -28,7 +30,7 @@ const EXPECT = { yuvik: ['en', 'ar', 'math'], gil: ['en', 'math'], ariel: ['en']
       const ctx = await b.newContext({ viewport: { width: 400, height: 860 }, serviceWorkers: 'block' });
       await ctx.addInitScript(([k, w]) => { localStorage.setItem('voy:world:' + k, JSON.stringify(w)); }, [kid, w]);
       const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
-      const body = JSON.stringify({ ok: true, role: 'child', profile: { ...prof[kid], world: w === 'ar' ? 'ar' : 'en' }, state: { progress: { xp: 1, best: {}, unlocked: 1, fleetIntro: 1, caravanIntro: 1 }, classwords: [], zoom: [], sessions: [], lessons: [lesson], pendingPhotos: 0 } });
+      const body = JSON.stringify({ ok: true, role: 'child', profile: { ...prof[kid], world: w === 'ar' ? 'ar' : 'en' }, state: { progress: { xp: 1, best: {}, unlocked: 1, fleetIntro: 1, caravanIntro: 1 }, classwords: [], zoom: [], sessions: [], lessons: [lesson, mathLesson], pendingPhotos: 0 } });
       await page.route('https://script.google.com/**', r => r.fulfill({ contentType: 'application/json', body: r.request().method() === 'GET' || JSON.parse(r.request().postData()).action === 'load' ? body : '{"ok":true}' }));
       await page.route('**/status.json*', r => r.fulfill({ contentType: 'application/json', body: '{"updating":false}' }));
       await page.goto(BASE + 'index.html#k=SMOKE-' + kid); await page.waitForTimeout(2500);
