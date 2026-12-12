@@ -24,7 +24,8 @@ var KIDS={
   gil:    {skin:'tennis', short:'GilGul',  manifest:'manifest-gil.webmanifest',     mathWorld:true, mathFromLessons:true, goalMin:4, classSlots:2},
   ariel:  {skin:'shop',   short:'Ariel',   manifest:'manifest-ariel.webmanifest',   classSlots:2},
   shaili: {skin:'dance',  short:'Shai-Li', manifest:'manifest-shaili.webmanifest',  oneMap:true, classSlots:2},
-  yonatan:{skin:'city',   short:'Yonatan', manifest:'manifest-yonatan.webmanifest', male:true}
+  yonatan:{skin:'city',   short:'Yonatan', manifest:'manifest-yonatan.webmanifest', male:true},
+  noam:   {skin:'football', short:'Noam', manifest:'manifest-noam.webmanifest', icon:'noam', male:true, classSlots:2}
 };
 function KID(id){if(id===undefined){try{id=(S.profile&&S.profile.child)||CHILD}catch(e){id=''}}return KIDS[id]||{}}
 </script>
@@ -107,6 +108,15 @@ function KID(id){if(id===undefined){try{id=(S.profile&&S.profile.child)||CHILD}c
 .dancecard{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--swell);background:linear-gradient(135deg,#5b2a9e,#1d1040);color:var(--foam);border-radius:var(--r);padding:8px 12px;font:inherit;text-align:start}
 .dancecard b{color:var(--brass2);font-size:18px}.dancecard.dempty{margin-top:10px;background:linear-gradient(135deg,#ff5fa8,#7b3fe4);border-color:#ff9fd0}.dancecard.dempty b{color:#fff}.dancecard.dempty small{color:#ffe3f1}.dancecard .de{font-size:40px;flex:none;padding:0 6px}.dsteps{display:flex;justify-content:center;gap:6px;margin-bottom:6px}.dsteps i{width:8px;height:8px;border-radius:50%;background:#d9cdea}.dsteps i.on{background:#c13fe0;width:22px;border-radius:4px}.dsteps i.done{background:#e8a6ff}.dlist{text-align:right;margin:6px 0;padding-inline-start:22px;display:grid;gap:8px;line-height:1.5}.dlist li::marker{color:#c13fe0;font-weight:800}.kb{display:inline-block}.dancecard .ft{display:grid;gap:2px;flex:1}.dancecard small{color:var(--muted);font-weight:600}.dancecard svg{flex:none}
 .dlv{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:#f3eefb;text-align:start;opacity:.55}.dlv.got{opacity:1;background:#efe3ff}.dlv.cur{outline:2px solid #ffcf4a}.dlv>span:first-child{font-size:26px;width:36px;text-align:center}.dlv small{display:block;color:var(--ink2)}
+:root[data-theme="football"]{
+  --abyss:#0b2414; --sea:#1d6b3a; --sea2:#25864a; --swell:#5fc27f;
+  --chart:#f7fbf5; --chart2:#e5f3e3; --ink:#11241a; --ink2:#4b6354;
+  --brass:#ffd23f; --brass2:#ffeaa0; --signal:#ff5a3c; --kelp:#2fae7f; --kelp2:#dcf6ea; --redsoft:#ffe3dc;
+  --foam:#f6fff7; --muted:#b9dcc3;
+}
+:root[data-theme="football"] body{background-image:radial-gradient(ellipse at 50% -10%,rgba(255,255,255,.28) 0%,transparent 45%),repeating-linear-gradient(180deg,#1f7a3d 0 70px,#1b6e37 70px 140px);background-attachment:fixed}
+.footcard{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--swell);background:linear-gradient(135deg,#1d6b3a,#0b2414);color:var(--foam);border-radius:var(--r);padding:8px 12px;font:inherit;text-align:start}
+.footcard b{color:var(--brass2);font-size:18px}.footcard .ft{display:grid;gap:2px;flex:1}.footcard small{color:var(--muted);font-weight:600}.footcard svg{flex:none}
 :root[data-theme="shop"] body{background-image:linear-gradient(180deg,#f3a6c4 0%,#a8336a 40%,#2b1830 85%)}
 .mallcard{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--swell);background:linear-gradient(135deg,var(--sea),var(--abyss));color:var(--foam);border-radius:var(--r);padding:10px 12px;font:inherit;text-align:start}
 .mallcard .mw{font-size:40px;line-height:1}.mallcard b{color:var(--brass2);font-size:18px}.mallcard .ft{display:grid;gap:2px;flex:1}.mallcard small{color:var(--muted);font-weight:600}
@@ -588,7 +598,7 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='94';
+const APP_VERSION='95';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -789,9 +799,10 @@ const WORDS={city:{day:'המשימות של היום',done:'סיימת את כל
   desert:{day:'המסע במדבר',done:'הגעת לנווה המדבר היום! ',goal:'השיירה מגיעה לנווה המדבר אחרי {G} משימות. ',newT:'נווה מדבר חדש מחכה לך!',go:'לרכוב 🐪',late:'יאללה 🐪',arch:'🏆 נווי מדבר שכבשת',back:'חזרה למדבר',win:'כבשת את נווה המדבר!',full:'נווה המדבר הושלם במלואו!',flags:'🌴🐪🌴',tab:'מדבר',loading:'מעמיסים את הגמלים…',waits:'מחכה לך',isl:'נווה המדבר'},
   dance:{day:'האימון של היום',done:'סיימת את האימון היום! ',goal:'האימון נגמר אחרי {G} משימות. ',newT:'כוריאוגרפיה חדשה הגיעה!',go:'לרקוד 💃',late:'יאללה 💃',arch:'🏆 ריקודים שסיימת',back:'חזרה לסטודיו',win:'איזה ריקוד מושלם!',full:'הופעה מושלמת!',flags:'💃🎶💃',tab:'סטודיו',loading:'מדליקים את הזרקורים…',waits:'מחכה לך',isl:'הריקוד'},
   shop:{day:'הקניות של היום',done:'סל הקניות מלא היום! ',goal:'הסל מתמלא אחרי {G} משימות. ',newT:'קולקציה חדשה הגיעה!',go:'לקניון 🛍️',late:'יאללה 🛍️',arch:'🏆 חנויות שסיימת',back:'חזרה לקניון',win:'וואו, איזה לוק!',full:'סל מלא, קנייה מושלמת!',flags:'🛍️👗🛍️',tab:'קניון',loading:'פותחים את הקניון…',waits:'מחכה לך',isl:'החנות'},
+  football:{day:'האימון של היום',done:'סיימת את האימון היום! ',goal:'האימון נגמר אחרי {G} משימות. ',newT:'משחק חדש בלוח!',go:'לעלות למגרש ⚽',late:'יאללה ⚽',arch:'🏆 משחקים שניצחת',back:'חזרה לאצטדיון',win:'גוווול! ניצחת!',full:'ניצחון מושלם! ⚽🏆',flags:'⚽🏆⚽',tab:'אצטדיון',loading:'מסמנים את המגרש…',waits:'מחכה לך',isl:'המשחק'},
   tennis:{day:'האימון היומי',done:'סיימת את האימון היום! ',goal:'האימון היומי נגמר אחרי {G} משימות. ',newT:'מגרש חדש מחכה לך!',go:'לעלות למגרש 🎾',late:'יאללה 🎾',arch:'🏆 משחקים שניצחת',back:'חזרה למגרשים',win:'ניצחת במשחק!',full:'ניצחון מושלם! Game, set, match!',flags:'🎾🏆🎾',tab:'מגרשים',loading:'מכינים את המגרש…',waits:'מחכה לך',isl:'המגרש'}};
 const TW=k=>{const v=WORDS[THEME()][k];return (WORLD==='math'||WORLD==='subj')&&typeof v==='string'?v.replace(/\s*Game, set, match!/,' 🎾'):v};
-const EBW={city:{log:'Mission Log',radio:'City Radio',hunt:'Street Hunt',cap:"Boss's Notes",anc:'🚗'},sea:{log:"Ship's Log",radio:'Radio Room',hunt:'Treasure Hunt',cap:"Captain's Log",anc:'⚓'},tennis:{log:'Match Schedule',radio:'Commentary Box',hunt:'Ball Hunt',cap:"Coach's Notes",anc:'🎾'},dance:{log:'Dance Diary',radio:'Music Room',hunt:'Step Hunt',cap:"Coach's Notes",anc:'💃'},shop:{log:'Style Diary',radio:'Mall Radio',hunt:'Bargain Hunt',cap:'Stylist Notes',anc:'🛍️'},desert:{log:'Caravan Log',radio:'Radio Tent',hunt:'Treasure Hunt',cap:"Caravan Master's Log",anc:'🐪'}};
+const EBW={football:{log:'Match Diary',radio:'Commentary Box',hunt:'Goal Hunt',cap:"Coach's Notes",anc:'⚽'},city:{log:'Mission Log',radio:'City Radio',hunt:'Street Hunt',cap:"Boss's Notes",anc:'🚗'},sea:{log:"Ship's Log",radio:'Radio Room',hunt:'Treasure Hunt',cap:"Captain's Log",anc:'⚓'},tennis:{log:'Match Schedule',radio:'Commentary Box',hunt:'Ball Hunt',cap:"Coach's Notes",anc:'🎾'},dance:{log:'Dance Diary',radio:'Music Room',hunt:'Step Hunt',cap:"Coach's Notes",anc:'💃'},shop:{log:'Style Diary',radio:'Mall Radio',hunt:'Bargain Hunt',cap:'Stylist Notes',anc:'🛍️'},desert:{log:'Caravan Log',radio:'Radio Tent',hunt:'Treasure Hunt',cap:"Caravan Master's Log",anc:'🐪'}};
 const EBH={log:'לוח המשחקים',radio:'תא השדרן',hunt:'ציד',cap:'הערות המאמן'};
 const EB=k=>(WORLD==='math'||WORLD==='subj')&&k!=='anc'?EBH[k]:(EBW[THEME()]||EBW.sea)[k];
 const feat=k=>!S.profile||!S.profile.features||S.profile.features[k]!==false;
@@ -801,12 +812,12 @@ function applyProfile(){
   document.title=isViewer()?'הדוח של '+n:'לומדים בכיף · '+(isParent()?'Boss':n);const h=document.querySelector('.brand h1');if(h)h.textContent='לומדים בכיף';
   const sub=document.querySelector('.brand .who');if(sub)sub.textContent=isViewer()?'הדוח של '+n:isParent()?'Boss · '+n:n;
   document.documentElement.dataset.theme=THEME();document.documentElement.dataset.lang=LANG();
-  const tn=THEME()==='tennis',bk=THEME()==='shop',dn=THEME()==='dance',cy=THEME()==='city';const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=tn?'#0b2147':bk?'#2b1830':dn?'#160d2e':cy?'#0d0b14':'#0a1a29';
+  const tn=THEME()==='tennis',bk=THEME()==='shop',dn=THEME()==='dance',cy=THEME()==='city',fb=THEME()==='football';const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=tn?'#0b2147':bk?'#2b1830':dn?'#160d2e':cy?'#0d0b14':fb?'#0b2414':'#0a1a29';
   const at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(at)at.content=short;
-  const want=isViewer()?'manifest-report.webmanifest':isParent()?'manifest-boss.webmanifest':tn?'manifest-gil.webmanifest':bk?'manifest-ariel.webmanifest':dn?'manifest-shaili.webmanifest':cy?'manifest-yonatan.webmanifest':'manifest.webmanifest';
+  const want=isViewer()?'manifest-report.webmanifest':isParent()?'manifest-boss.webmanifest':tn?'manifest-gil.webmanifest':bk?'manifest-ariel.webmanifest':dn?'manifest-shaili.webmanifest':cy?'manifest-yonatan.webmanifest':fb&&KID().manifest?KID().manifest:'manifest.webmanifest';
   const m=document.querySelector('link[rel="manifest"]');if(m&&m.getAttribute('href')!==want)m.setAttribute('href',want);
-  const ic=isParent()&&!isViewer()?'icon-512.png':tn?'icon-gil-512.png':bk?'icon-ariel-512.png':dn?'icon-shaili-512.png':cy?'icon-yonatan-512.png':'icon-512.png';const bi=document.querySelector('.brand img');if(bi&&bi.getAttribute('src')!==ic)bi.setAttribute('src',ic);
-  const ap=document.querySelector('link[rel="apple-touch-icon"]');if(ap)ap.setAttribute('href',isParent()&&!isViewer()?'apple-touch-icon.png':tn?'apple-touch-gil.png':bk?'apple-touch-ariel.png':dn?'apple-touch-shaili.png':cy?'apple-touch-yonatan.png':'apple-touch-icon.png');
+  const ic=isParent()&&!isViewer()?'icon-512.png':tn?'icon-gil-512.png':bk?'icon-ariel-512.png':dn?'icon-shaili-512.png':cy?'icon-yonatan-512.png':fb&&KID().icon?'icon-'+KID().icon+'-512.png':'icon-512.png';const bi=document.querySelector('.brand img');if(bi&&bi.getAttribute('src')!==ic)bi.setAttribute('src',ic);
+  const ap=document.querySelector('link[rel="apple-touch-icon"]');if(ap)ap.setAttribute('href',isParent()&&!isViewer()?'apple-touch-icon.png':tn?'apple-touch-gil.png':bk?'apple-touch-ariel.png':dn?'apple-touch-shaili.png':cy?'apple-touch-yonatan.png':fb&&KID().icon?'apple-touch-'+KID().icon+'.png':'apple-touch-icon.png');
   const mt2=document.querySelector('.tab[data-tab="map"] .lbl');if(mt2)mt2.textContent=TW('tab');
 }
 function resetChildState(){Object.assign(S,{progress:{unlocked:1,best:{},xp:0},session:newSession(),sessions:[],classWords:[],zoom:[],lessons:[],pendingPhotos:0,scheduleState:null,transcripts:[],screen:{name:'map'},calDay:null,editLesson:null,shots:[]});_trk=null}
@@ -839,7 +850,7 @@ function mergeProgress(p,loc){if(!loc)return;
   if(loc.mall&&p.mall&&p.mall!==loc.mall){const A=p.mall,B=loc.mall;A.earn=mx(A.earn,B.earn);A.intro=A.intro||B.intro;
     const cp=new Map((A.cps||[]).map(c=>[c.iid,c]));(B.cps||[]).forEach(c=>{const o=cp.get(c.iid);if(!o)cp.set(c.iid,c);else if(c.used)o.used=1});A.cps=[...cp.values()];
     const key=b=>b.id+'|'+b.at;const bs=new Map((A.buys||[]).map(b=>[key(b),b]));(B.buys||[]).forEach(b=>{if(!bs.has(key(b)))bs.set(key(b),b)});A.buys=[...bs.values()]}
-  ['boatLevel','fleetIntro','caravanIntro','danceLv','danceIntro','portN','useMin','fleetStep'].forEach(k=>{if(loc[k]!=null&&typeof loc[k]==='number')p[k]=mx(p[k],loc[k]);else if(loc[k]&&!p[k])p[k]=loc[k]})}
+  ['boatLevel','fleetIntro','caravanIntro','danceLv','danceIntro','footLv','footIntro','portN','useMin','fleetStep'].forEach(k=>{if(loc[k]!=null&&typeof loc[k]==='number')p[k]=mx(p[k],loc[k]);else if(loc[k]&&!p[k])p[k]=loc[k]})}
 function applyState(st,fromServer){
   if(!st)return;
   const pend=k=>fromServer&&outbox[NS()+'state:'+k];
@@ -1168,7 +1179,7 @@ function render(){
   if(S.confirm&&S.tab==='map')v.insertAdjacentHTML('beforeend',confirmHTML());
   if(S.ref&&LANG()==='ar')v.insertAdjacentHTML('beforeend',refHTML());
   if(false){ymCheckBoat();if(!S.ymModal)ymParentBoat();if(S.ymModal)v.insertAdjacentHTML('beforeend',ymModalHTML())}
-  if(S.tab==='map'&&!S.confirm&&(S.screen.name==='map'||S.screen.name==='result')){checkFleet();if(S.boatModal)v.insertAdjacentHTML('beforeend',boatModalHTML());checkMall();if(S.mallModal&&!S.boatModal)v.insertAdjacentHTML('beforeend',mallModalHTML());checkDance();if(S.danceModal&&!S.boatModal&&!S.mallModal)v.insertAdjacentHTML('beforeend',danceModalHTML())}
+  if(S.tab==='map'&&!S.confirm&&(S.screen.name==='map'||S.screen.name==='result')){checkFleet();if(S.boatModal)v.insertAdjacentHTML('beforeend',boatModalHTML());checkMall();if(S.mallModal&&!S.boatModal)v.insertAdjacentHTML('beforeend',mallModalHTML());checkDance();if(S.danceModal&&!S.boatModal&&!S.mallModal)v.insertAdjacentHTML('beforeend',danceModalHTML());checkFoot();if(S.footModal&&!S.boatModal&&!S.mallModal&&!S.danceModal)v.insertAdjacentHTML('beforeend',footModalHTML())}
   updateMeter();refreshRecUI();setSync();armBack();
   if(S.tab==='map'&&S.screen.name==='map'){const c=document.querySelector('.isl.cur');if(c&&!S._scrolledMap){S._scrolledMap=true;c.scrollIntoView({block:'center'})}}else S._scrolledMap=false;
   const cb=$('#camBadge');const n=S.shots.filter(s=>s.status!=='ok').length;cb.hidden=!n;cb.textContent=n;
@@ -1186,8 +1197,8 @@ function meterHTML(){
   return `<section class="voyage" aria-label="${TW('day')}">
     <div class="row"><span class="lbl">${TW('day')}</span><span class="num" id="mNum"></span></div>
     <div class="track"><div class="line"></div><div class="done" id="mDone"></div>
-      ${tn||THEME()==='desert'||THEME()==='shop'||THEME()==='dance'||THEME()==='city'?`<span class="port" aria-hidden="true" style="font-size:16px;line-height:18px">${tn?'🏆':THEME()==='shop'?'👗':THEME()==='dance'?'🪩':THEME()==='city'?'🏁':'🌴'}</span>`:'<svg class="port" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v11M4 9a5 5 0 0 0 10 0M6 5h6" stroke="#d6a64a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'}
-      <div class="ship" id="mShip">${THEME()==='city'?`<span style="font-size:26px;line-height:30px">${(FLEETS()[fleetState().lv]||{e:'🚗'}).e}</span>`:THEME()==='dance'?'<span style="font-size:26px;line-height:30px">💃</span>':THEME()==='shop'?'<span style="font-size:26px;line-height:30px">🛍️</span>':!tn&&fleetOn()?vehSVG(fleetState().lv,34):tn?'<svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15" cy="15" r="12" fill="#d7f23c" stroke="#9fb61f" stroke-width="1.5"/><path d="M5 9 C11 12 11 18 5 21 M25 9 C19 12 19 18 25 21" stroke="#fff" stroke-width="2" fill="none"/></svg>':I.ship}</div></div>
+      ${tn||THEME()==='desert'||THEME()==='shop'||THEME()==='dance'||THEME()==='city'||THEME()==='football'?`<span class="port" aria-hidden="true" style="font-size:16px;line-height:18px">${tn?'🏆':THEME()==='shop'?'👗':THEME()==='dance'?'🪩':THEME()==='city'?'🏁':THEME()==='football'?'🥅':'🌴'}</span>`:'<svg class="port" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v11M4 9a5 5 0 0 0 10 0M6 5h6" stroke="#d6a64a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'}
+      <div class="ship" id="mShip">${THEME()==='football'?'<span style="font-size:26px;line-height:30px">⚽</span>':THEME()==='city'?`<span style="font-size:26px;line-height:30px">${(FLEETS()[fleetState().lv]||{e:'🚗'}).e}</span>`:THEME()==='dance'?'<span style="font-size:26px;line-height:30px">💃</span>':THEME()==='shop'?'<span style="font-size:26px;line-height:30px">🛍️</span>':!tn&&fleetOn()?vehSVG(fleetState().lv,34):tn?'<svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15" cy="15" r="12" fill="#d7f23c" stroke="#9fb61f" stroke-width="1.5"/><path d="M5 9 C11 12 11 18 5 21 M25 9 C19 12 19 18 25 21" stroke="#fff" stroke-width="2" fill="none"/></svg>':I.ship}</div></div>
     <div class="streak" id="mStreak"></div>
     ${examHTML()}
   </section>`;
@@ -1235,7 +1246,7 @@ function viewMap(){
   else if(T.length===1){H=230;pos=[{x:180,y:120}]}
   else{H=T.length===2?330:T.length<=3?470:180+(T.length-1)*150;pos=T.length===2?[{x:240,y:240},{x:120,y:95}]:T.length<=3?[{x:248,y:385},{x:110,y:235},{x:250,y:95}]:T.map((_,k)=>({x:k%2?110:250,y:H-85-k*150}))}
   const depths=Array.from({length:7},(_,k)=>[[40,320,180,30,330,200][k%6],k*70+40,String(5+(k*7)%27)]).map(([x,y,t])=>`<text x="${x}" y="${y}" font-size="10" fill="#5f84a0" font-family="Assistant" font-style="italic">${t}</text>`).join('');
-  const tn=THEME()==='tennis',ds=THEME()==='desert',bk=THEME()==='shop',dn=THEME()==='dance',cy=THEME()==='city';const CY=['🏢','🏦','🏨','🏬','🏪','🏟️','🎰','🏭'];const BK=['👗','👠','👜','🧥','👟','🕶️','👒','💍'],DN=['💃','🩰','🎶','🪩','🎤','🎀','👯','⭐'];
+  const tn=THEME()==='tennis',ds=THEME()==='desert',bk=THEME()==='shop',dn=THEME()==='dance',cy=THEME()==='city',fb=THEME()==='football';const FB=['⚽','🥅','🏟️','👟','🏆','🎽','🧤','📣'];const CY=['🏢','🏦','🏨','🏬','🏪','🏟️','🎰','🏭'];const BK=['👗','👠','👜','🧥','👟','🕶️','👒','💍'],DN=['💃','🩰','🎶','🪩','🎤','🎀','👯','⭐'];
   const nodes=T.map((t,k)=>{const {x,y}=pos[k];const i=t.active;
     if(t.teaser)return `<g class="teaser" tabindex="0" role="button" aria-label="ריקוד חדש: צלמי חומר" data-act="tab" data-tab="camera" transform="translate(${x},${y})">
       <g transform="translate(0,-56)"><rect x="-64" y="-14" width="128" height="26" rx="13" fill="#2a1658" stroke="#ff9fd0" stroke-width="1.5" stroke-dasharray="4 3"/><text x="0" y="4" text-anchor="middle" font-family="Assistant" font-weight="800" font-size="13" fill="#ffd1ea">✨ הריקוד הבא שלך</text></g>
@@ -1248,14 +1259,14 @@ function viewMap(){
       <ellipse class="pring" cx="0" cy="4" rx="40" ry="20" fill="none" stroke="${t.flag||'#f0c35e'}" stroke-width="2" stroke-dasharray="6 5"/><text class="phg" x="0" y="11" text-anchor="middle" font-size="24">⏳</text>
       <text x="0" y="44" text-anchor="middle" font-family="Assistant" font-weight="700" font-size="12" fill="${ds||bk?'#6e4e2f':'#e8eef3'}">${esc(t.none)}</text></g>`;
     if(!i)return `<g transform="translate(${x},${y})" opacity=".75"><text x="0" y="-44" text-anchor="middle" font-family="Assistant" font-weight="800" font-size="14" fill="${ds||bk?'#6e4e2f':'#c9d6de'}">${t.ic} ${t.t}</text>
-      <ellipse cx="0" cy="4" rx="40" ry="20" fill="none" stroke="#2a6a92" stroke-dasharray="3 4"/><text x="0" y="9" text-anchor="middle" font-size="22">${ds?'🏜️':tn?'🎾':bk?'🏬':dn?'🎶':'🌊'}</text>
+      <ellipse cx="0" cy="4" rx="40" ry="20" fill="none" stroke="#2a6a92" stroke-dasharray="3 4"/><text x="0" y="9" text-anchor="middle" font-size="22">${ds?'🏜️':tn?'🎾':bk?'🏬':dn?'🎶':fb?'⚽':'🌊'}</text>
       <text x="0" y="44" text-anchor="middle" font-family="Assistant" font-size="12" fill="${ds||bk?'#6e4e2f':'#86a2b6'}">${esc(t.none)}</text></g>`;
     const st=islandStars(i.id);const fresh=isNewIsland(i);const w=waitInfo(i);const late=!fresh&&w.days>=2;
     return `<g class="isl" tabindex="0" role="button" aria-label="${esc(t.t+': '+i.name)}" data-act="island" data-id="${esc(i.id)}" transform="translate(${x},${y})">
       <g transform="translate(0,-58)"><rect x="-62" y="-14" width="124" height="26" rx="13" fill="#0b1c2b" stroke="${t.flag}" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-family="Assistant" font-weight="800" font-size="14" fill="${t.flag}">${t.ic} ${t.t}</text></g>
       ${fresh?`<ellipse class="glow" cx="0" cy="4" rx="54" ry="32" fill="rgba(240,195,94,.18)" stroke="#f0c35e" stroke-width="2.5"/>`:''}
       <ellipse class="ring" cx="0" cy="4" rx="48" ry="27" fill="none" stroke="#2a6a92" stroke-width="1" stroke-dasharray="3 4"/>
-      ${cy?`<ellipse cx="0" cy="14" rx="46" ry="14" fill="#1b1430" stroke="${t.flag}" stroke-width="2.5"/><ellipse cx="0" cy="14" rx="52" ry="18" fill="none" stroke="${t.flag}" stroke-opacity=".35" stroke-width="6"/><text x="0" y="10" text-anchor="middle" font-size="38">${CY[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%CY.length]}</text><text x="30" y="24" font-size="18">🚗</text>`:dn?`<ellipse cx="0" cy="14" rx="46" ry="15" fill="url(#dnspot)"/><ellipse cx="0" cy="10" rx="36" ry="14" fill="#2a1658" stroke="#ffcf4a" stroke-width="2"/><text x="0" y="12" text-anchor="middle" font-size="30">${DN[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%DN.length]}</text>`:bk?(()=>{const st=mallStoreOf(i.id);return `<rect x="-40" y="-22" width="80" height="50" rx="6" fill="#fff" stroke="${st.c}" stroke-width="2"/><path d="M-44 -22 h88 l-6 12 h-76z" fill="${st.c}"/>${[-30,-10,10,30].map(x=>`<path d="M${x-8} -10 q8 10 16 0z" fill="${st.c}" opacity=".85"/>`).join('')}<text x="0" y="-13" text-anchor="middle" font-family="Assistant" font-weight="900" font-size="10" fill="#fff" style="direction:ltr">${esc(st.n)}</text><text x="0" y="22" text-anchor="middle" font-size="28">${BK[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%BK.length]}</text>`})():ds?`<ellipse cx="0" cy="12" rx="40" ry="14" fill="#e8c27a"/><ellipse cx="2" cy="10" rx="24" ry="8" fill="#38a3c9"/><ellipse cx="-4" cy="8" rx="10" ry="3" fill="#8fd6ec"/><text x="-26" y="6" font-size="30">🌴</text><text x="12" y="0" font-size="24">🌴</text>`:tn?`<ellipse cx="0" cy="22" rx="26" ry="6" fill="rgba(0,0,0,.25)"/><circle cx="0" cy="0" r="26" fill="#d7f23c" stroke="#a3bb1c" stroke-width="2"/><path d="M-22 -13 C-8 -6 -8 6 -22 13 M22 -13 C8 -6 8 6 22 13" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+      ${fb?`<ellipse cx="0" cy="14" rx="50" ry="18" fill="#0e3a1e" opacity=".55"/><ellipse cx="0" cy="10" rx="44" ry="16" fill="#2f9a52" stroke="#fff" stroke-width="2"/><path d="M0 -6 V26" stroke="#fff" stroke-width="1.5" opacity=".85"/><ellipse cx="0" cy="10" rx="9" ry="4" fill="none" stroke="#fff" stroke-width="1.5" opacity=".85"/><text x="0" y="8" text-anchor="middle" font-size="30">${FB[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%FB.length]}</text><text x="34" y="-4" font-size="16">${t.flag?'🚩':''}</text>`:cy?`<ellipse cx="0" cy="14" rx="46" ry="14" fill="#1b1430" stroke="${t.flag}" stroke-width="2.5"/><ellipse cx="0" cy="14" rx="52" ry="18" fill="none" stroke="${t.flag}" stroke-opacity=".35" stroke-width="6"/><text x="0" y="10" text-anchor="middle" font-size="38">${CY[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%CY.length]}</text><text x="30" y="24" font-size="18">🚗</text>`:dn?`<ellipse cx="0" cy="14" rx="46" ry="15" fill="url(#dnspot)"/><ellipse cx="0" cy="10" rx="36" ry="14" fill="#2a1658" stroke="#ffcf4a" stroke-width="2"/><text x="0" y="12" text-anchor="middle" font-size="30">${DN[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%DN.length]}</text>`:bk?(()=>{const st=mallStoreOf(i.id);return `<rect x="-40" y="-22" width="80" height="50" rx="6" fill="#fff" stroke="${st.c}" stroke-width="2"/><path d="M-44 -22 h88 l-6 12 h-76z" fill="${st.c}"/>${[-30,-10,10,30].map(x=>`<path d="M${x-8} -10 q8 10 16 0z" fill="${st.c}" opacity=".85"/>`).join('')}<text x="0" y="-13" text-anchor="middle" font-family="Assistant" font-weight="900" font-size="10" fill="#fff" style="direction:ltr">${esc(st.n)}</text><text x="0" y="22" text-anchor="middle" font-size="28">${BK[[...String(i.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%BK.length]}</text>`})():ds?`<ellipse cx="0" cy="12" rx="40" ry="14" fill="#e8c27a"/><ellipse cx="2" cy="10" rx="24" ry="8" fill="#38a3c9"/><ellipse cx="-4" cy="8" rx="10" ry="3" fill="#8fd6ec"/><text x="-26" y="6" font-size="30">🌴</text><text x="12" y="0" font-size="24">🌴</text>`:tn?`<ellipse cx="0" cy="22" rx="26" ry="6" fill="rgba(0,0,0,.25)"/><circle cx="0" cy="0" r="26" fill="#d7f23c" stroke="#a3bb1c" stroke-width="2"/><path d="M-22 -13 C-8 -6 -8 6 -22 13 M22 -13 C8 -6 8 6 22 13" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
       :`<path d="M-38 6 C-34 -16 -9 -22 7 -18 C29 -13 42 -2 36 11 C27 24 -25 26 -38 6Z" fill="${i.kind==='lesson'?'#f2dfae':'#e8d6a4'}"/>
       <path d="M-25 2 C-20 -13 -2 -16 9 -11 C22 -7 25 4 16 9 C2 15 -20 13 -25 2Z" fill="${i.kind==='lesson'?'#2f9f8a':'#3f8f6b'}"/>
       <path d="M7 -11 v-24" stroke="#0f2233" stroke-width="1.6"/><path d="M7 -35 l15 5 -15 5z" fill="${t.flag}"/>`}
@@ -1272,10 +1283,12 @@ function viewMap(){
   const arch=T.filter(t=>!t.fixed).flatMap(t=>[...t.started,...t.done].map(i=>({i,t}))).filter(x=>x.i.id!==(x.t.active||{}).id);
   const archive=arch.length?`<details class="shelf" ${LS.get('shelfOpen',false)?'open':''}><summary data-act="shelfTog">${TW('arch')} <small>${arch.filter(x=>isDone(x.i)).length} נכבשו · אפשר לחזור ולתרגל</small></summary><div class="shelfl">${arch.map(({i,t})=>`<button class="shelfi" data-act="island" data-id="${esc(i.id)}"><span>${t.ic}</span><span class="en" style="font-family:inherit">${esc(i.name)}</span><b>${isDone(i)?'⭐'.repeat(Math.max(1,islandStars(i.id))):'בתהליך'}</b></button>`).join('')}</div></details>`:'';
   const refb=LANG()==='ar'?`<button class="btn small" data-act="ref" style="justify-self:start">🔤 טבלת אותיות ומספרים</button>`:'';
-  return meterHTML()+noticeHTML()+fleetCardHTML()+mallCardHTML()+danceCardHTML()+refb+banner+procBannerHTML()+pushCardHTML()+`<section class="map" aria-label="מפת האיים">
+  return meterHTML()+noticeHTML()+fleetCardHTML()+mallCardHTML()+danceCardHTML()+footCardHTML()+refb+banner+procBannerHTML()+pushCardHTML()+`<section class="map" aria-label="מפת האיים">
     <svg viewBox="0 0 ${W} ${H}" role="group">
       <defs><pattern id="wv" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9 q10 -6 20 0 t20 0" fill="none" stroke="#174260" stroke-width="1.2"/></pattern></defs>
-      ${cy?`<defs><linearGradient id="cynight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1747"/><stop offset="1" stop-color="#0e0b18"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#cynight)"/>
+      ${fb?`<defs><pattern id="fbgr" width="${W}" height="80" patternUnits="userSpaceOnUse"><rect width="${W}" height="40" fill="#2a8a46"/><rect y="40" width="${W}" height="40" fill="#25803f"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#fbgr)"/>
+      <g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"><rect x="10" y="10" width="${W-20}" height="${H-20}"/><path d="M10 ${H/2} H${W-10}"/><circle cx="${W/2}" cy="${H/2}" r="46"/><rect x="${W/2-70}" y="10" width="140" height="56"/><rect x="${W/2-70}" y="${H-66}" width="140" height="56"/></g>
+      <polyline points="${pos.slice(0,T.length).map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round" opacity=".8"/>`:cy?`<defs><linearGradient id="cynight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1747"/><stop offset="1" stop-color="#0e0b18"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#cynight)"/>
       <g fill="#241a3a">${[...Array(12)].map((_,k)=>`<rect x="${k*31}" y="${8+((k*37)%40)}" width="26" height="${60-((k*37)%40)}"/>`).join('')}</g>
       <g fill="#ffd23f" opacity=".55">${[...Array(26)].map((_,k)=>`<rect x="${6+(k*53)%350}" y="${16+(k*29)%50}" width="3" height="4"/>`).join('')}</g>
       <g stroke="#3a3150" stroke-width="22" fill="none" stroke-linecap="round"><path d="M-20 ${H*0.34} H${W+20}"/><path d="M-20 ${H*0.7} H${W+20}"/><path d="M${W*0.5} 70 V${H+20}"/></g>
@@ -1368,7 +1381,7 @@ function viewIsland(id){
   ${i.exam?examCardHTML(i):''}
   ${THEME()==='city'?nextHintHTML(i,st):''}
   ${i.howto?`<section class="card howto"><h2>${i.howtoTitle||'איך עושים את זה?'}</h2>${i.howto}</section>`:''}
-  ${anyScore?`<section class="card rep-card"><h2>${THEME()==='tennis'?'דוח המאמן':THEME()==='shop'?'דוח הסטייליסטית':THEME()==='dance'?'דוח המאמנת':THEME()==='city'?'דוח הבוס':'דוח קפטן'} · היום</h2>${islandReportHTML(i)}</section>`:''}
+  ${anyScore?`<section class="card rep-card"><h2>${THEME()==='tennis'?'דוח המאמן':THEME()==='shop'?'דוח הסטייליסטית':THEME()==='dance'?'דוח המאמנת':THEME()==='city'?'דוח הבוס':THEME()==='football'?'דוח המאמן':'דוח קפטן'} · היום</h2>${islandReportHTML(i)}</section>`:''}
   <div class="stations">${st.map(s=>`<button class="station" data-act="station" data-k="${s.k}" data-id="${esc(id)}"><span class="ic">${s.ic}</span><span class="tx"><b>${s.t}</b><span>${esc(s.d)}</span></span><span class="mark">${s.m}</span></button>`).join('')}</div>`;
 }
 
@@ -2453,6 +2466,11 @@ document.addEventListener('click',e=>{
   if(a!=='answer')sfx.tap();
   switch(a){
     case 'danceAll':S.danceModal={kind:'all'};render();break;
+    case 'footAll':S.footModal={kind:'all'};render();break;
+    case 'footPush':(async()=>{try{await enablePush()}catch(e){}if(S.footModal){S.footModal.pushStep=1;S.footModal.step=(S.footModal.step||0)+1;render()}})();break;
+    case 'footStep':if(S.footModal){S.footModal.step=(S.footModal.step||0)+1;render()}break;
+    case 'footGoCam':{S.footModal=null;if(!isParent()){S.progress.footIntro=1;saveState('progress')}stopAll();S.tab='camera';render();scrollTo({top:0});break;}
+    case 'footClose':{const m=S.footModal;S.footModal=null;if(m&&m.kind==='intro'&&!isParent()){S.progress.footIntro=1;saveState('progress')}render();break;}
     case 'dancePush':(async()=>{try{await enablePush()}catch(e){}if(S.danceModal){S.danceModal.pushStep=1;S.danceModal.step=(S.danceModal.step||0)+1;render()}})();break;
     case 'danceStep':if(S.danceModal){S.danceModal.step=(S.danceModal.step||0)+1;render()}break;
     case 'danceGoCam':{S.danceModal=null;if(!isParent()){S.progress.danceIntro=1;saveState('progress')}stopAll();S.tab='camera';render();scrollTo({top:0});break;}
@@ -3375,6 +3393,49 @@ function danceModalHTML(){const M=S.danceModal;if(!M)return '';const wrap=x=>`<d
   if(M.kind==='all'){const lv=danceLv();return wrap(`<h3>רמות הריקוד שלך</h3>${DANCE_LV.map((d,k)=>`<div class="dlv ${k<=lv?'got':''} ${k===lv?'cur':''}"><span>${k<=lv?d.e:'🔒'}</span><span><b>${k+1}. ${esc(d.n)}</b><small>${k<=lv?esc(d.it):k===0?'נקודת ההתחלה':'אחרי '+k+' איים'}</small></span></div>`).join('')}<div class="btns"><button class="btn brass" data-act="danceClose">סגירה</button></div>`)}
   const D=DANCE_LV[M.lv],fin=M.lv===DANCE_LV.length-1;
   return wrap(`<div class="confetti">${fin?'🌟🎉🌟':'🎉'}</div><div class="bpop">${dancerSVG(M.lv,fin?170:150)}</div><h3>${fin?'סופר רקדנית! 🌟':pick(['עלית רמה! 💃','איזה ריקוד! 🎶','את כוכבת! ⭐','וואו, איזה צעד! 🩰'])}</h3><p>קיבלת: <b>${D.e} ${esc(D.it)}</b></p><p>רמת הריקוד שלך עכשיו: <b>${esc(D.n)}</b></p><p>${esc(D.s)}</p>${!fin?`<p>עוד ${DANCE_LV.length-1-M.lv} איים עד <b>סופר רקדנית</b> 🌟</p>`:''}${row(M.lv)}<div class="btns"><button class="btn brass" data-act="danceClose">${fin?'אני סופר רקדנית! 🏆':'ממשיכות לרקוד! 💃'}</button><button class="btn ghost" data-act="danceAll">כל הרמות</button></div>`)}
+/* ---- עולם הכדורגל (נועם, v95): כל אי שנכבש (85%+) = ציוד חדש ועלייה בקריירה, עד כוכב עולמי. ציור מקורי, בלי סמלים של קבוצות אמיתיות ---- */
+const FOOT_LV=[{n:'שחקן שכונה',it:'כדור ראשון',e:'⚽',s:'כל כוכב גדול התחיל במגרש של השכונה!'},{n:'שחקן נוער',it:'חולצת קבוצה',e:'👕',s:'עכשיו אתה חלק מהקבוצה!'},{n:'שחקן ספסל',it:'נעלי פקקים',e:'👟',s:'הנעליים מוכנות, מחכים לשריקה!'},{n:'שחקן הרכב',it:'מגני שוק',e:'🛡️',s:'פתחת בהרכב!'},{n:'קפטן הקבוצה',it:'סרט קפטן',e:'🎗️',s:'כולם מסתכלים עליך, קפטן!'},{n:'כוכב הליגה',it:'מדליית ליגה',e:'🏅',s:'כל הליגה מדברת עליך!'},{n:'מלך השערים',it:'נעל הזהב',e:'🥇',s:'אף שוער לא עוצר אותך!'},{n:'שחקן נבחרת',it:'חולצת נבחרת',e:'🎽',s:'זומנת לנבחרת!'},{n:'אלוף היבשת',it:'גביע האלופות',e:'🏆',s:'הנפת את הגביע!'},{n:'כוכב עולמי',it:'כדור הזהב, והאצטדיון כולו מריע',e:'🌟',s:'הגעת לפסגה! כוכב עולמי אמיתי!'}];
+const footOn=()=>THEME()==='football'&&!!S.profile;
+const footLv=()=>Math.min(FOOT_LV.length-1,allIslands().filter(i=>i.kind!=='daily').filter(isGreat).length);
+function playerSVG(lv,size){const L=k=>lv>=k;const shirt=L(7)?'#1f5fd1':L(1)?'#e5392f':'#cfd6dc',shorts=L(7)?'#fff':L(1)?'#fff':'#5b6670',sock=L(7)?'#1f5fd1':L(1)?'#e5392f':'#e9edf0';const W=size||120,H=Math.round(W*4/3);
+  return `<svg viewBox="0 0 120 160" width="${W}" height="${H}" aria-hidden="true">
+  ${L(9)?'<ellipse cx="60" cy="150" rx="52" ry="10" fill="#ffd23f" opacity=".45"/><path d="M60 0 L18 150 L102 150Z" fill="#fff6c4" opacity=".22"/>':'<ellipse cx="60" cy="152" rx="34" ry="6" fill="#000" opacity=".25"/>'}
+  <path d="M52 92 L46 136" stroke="#e8b48c" stroke-width="8" stroke-linecap="round"/><path d="M68 92 L80 132" stroke="#e8b48c" stroke-width="8" stroke-linecap="round"/>
+  <path d="M47 116 L45 134" stroke="${sock}" stroke-width="9" stroke-linecap="round"/><path d="M76 114 L80 130" stroke="${sock}" stroke-width="9" stroke-linecap="round"/>
+  ${L(3)?'<rect x="42" y="112" width="8" height="12" rx="2" fill="#fff" opacity=".9"/><rect x="73" y="110" width="8" height="12" rx="2" fill="#fff" opacity=".9" transform="rotate(-18 77 116)"/>':''}
+  ${L(2)?'<path d="M36 136 h16 l2 4 h-20z" fill="#111"/><path d="M76 132 h16 l2 4 h-20z" fill="#111" transform="rotate(-10 84 134)"/><path d="M38 141 l2 3 M44 141 l2 3 M50 141 l2 3" stroke="#ffd23f" stroke-width="1.5"/>':'<path d="M36 136 h16 l2 4 h-20z" fill="#fff" stroke="#9aa3ad"/><path d="M76 132 h16 l2 4 h-20z" fill="#fff" stroke="#9aa3ad" transform="rotate(-10 84 134)"/>'}
+  <path d="M46 76 L74 76 L76 96 L44 96Z" fill="${shorts}"/>
+  <path d="M46 44 Q60 38 74 44 L80 56 L72 60 L72 80 L48 80 L48 60 L40 56Z" fill="${shirt}"/>
+  ${L(1)?`<text x="60" y="70" text-anchor="middle" font-family="Arial" font-weight="900" font-size="15" fill="#fff">10</text>`:''}
+  ${L(4)?'<rect x="72" y="52" width="9" height="6" rx="1.5" fill="#ffd23f" transform="rotate(20 76 55)"/>':''}
+  ${L(5)?'<path d="M56 44 L60 58 L64 44" stroke="#ffd23f" stroke-width="2" fill="none"/><circle cx="60" cy="60" r="4" fill="#ffd23f" stroke="#c99a12"/>':''}
+  <path d="M42 56 L30 74" stroke="#e8b48c" stroke-width="6" stroke-linecap="round"/><path d="M78 56 L94 36" stroke="#e8b48c" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="60" cy="27" r="12" fill="#e8b48c"/><path d="M48 24 C48 12 72 11 72 24 C68 18 54 17 48 24Z" fill="#3b2414"/>
+  <circle cx="56" cy="28" r="1.4" fill="#2b1a10"/><circle cx="64" cy="28" r="1.4" fill="#2b1a10"/><path d="M55 33 Q60 37 65 33" stroke="#9c4a3a" stroke-width="1.4" fill="none"/>
+  ${L(8)?'<g transform="translate(94,8)"><path d="M-9 0 h18 v6 a9 9 0 0 1 -18 0z" fill="#ffd23f" stroke="#c99a12"/><path d="M-9 2 h-4 a4 4 0 0 0 4 6 M9 2 h4 a4 4 0 0 1 -4 6" stroke="#c99a12" fill="none"/><rect x="-2" y="14" width="4" height="6" fill="#c99a12"/><rect x="-6" y="20" width="12" height="4" rx="1" fill="#c99a12"/></g>':''}
+  <g transform="translate(${L(6)?96:26},${L(6)?142:140})"><circle r="9" fill="${L(9)||L(6)?'#ffd23f':'#fff'}" stroke="#222" stroke-width="1.2"/><path d="M0 -4 l4 3 -1.5 4.5 h-5 L-4 -1z" fill="#222"/></g>
+  ${L(9)?'<g fill="#fff">'+[[14,30],[104,26],[18,96],[106,100]].map(([x,y])=>`<path d="M${x} ${y-5} l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z"/>`).join('')+'</g>':''}</svg>`}
+function footCardHTML(){if(!footOn())return '';const lv=footLv(),D=FOOT_LV[lv],nx=FOOT_LV[lv+1];
+  return `<button class="footcard" data-act="footAll">${playerSVG(lv,66)}<span class="ft"><small>שלב בקריירה ${lv+1} מתוך ${FOOT_LV.length}</small><b>${esc(D.n)}</b><span>${nx?`המשחק הבא שתנצח ← ${nx.e} ${esc(nx.it)}`:'הגעת לפסגה! 🌟'}</span><small>משחק מצוין (85%+) = ציוד חדש ועלייה בקריירה</small></span></button>`}
+function checkFoot(){if(!footOn()||!S.loaded||S.footModal)return;const p=S.progress,lv=footLv();
+  if(isParent())return;
+  if(!p.footIntro){S.footModal={kind:'intro'};return}
+  if((p.footLv||0)<lv){S.footModal={kind:'up',lv};p.footLv=lv;saveState('progress');setTimeout(()=>sfx.win(),250)}}
+function footModalHTML(){const M=S.footModal;if(!M)return '';const wrap=x=>`<div class="cfwrap bm" role="dialog" aria-modal="true"><div class="cfbox boatbox">${x}</div></div>`;const nm=(S.profile&&S.profile.name)||'';
+  const row=lv=>`<div class="ymfleet">${FOOT_LV.map((d,k)=>`<span class="${k<=lv?'got':''}" title="${esc(d.it)}" style="font-size:24px;align-items:center">${k<=lv?d.e:'<b>?</b>'}</span>`).join('')}</div>`;
+  if(M.kind==='intro'){const pushNeed=pushOK()&&Notification.permission!=='granted';const steps=['hi',...(STANDALONE?[]:['install']),...(pushNeed||M.pushStep?['push']:[]),'grow'],k=Math.min(M.step||0,steps.length-1),st=steps[k];
+    const dots=`<div class="dsteps">${steps.map((x,j)=>`<i class="${j===k?'on':j<k?'done':''}"></i>`).join('')}</div>`;
+    const next=t=>`<div class="btns"><button class="btn brass" data-act="footStep">${t}</button></div>`;
+    const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+    let body='';
+    if(st==='hi')body=`<div class="bpop">${playerSVG(0,140)}</div><h3>${esc(nm)}, ברוך הבא לאצטדיון! ⚽</h3><p>כאן כל נושא הוא <b>משחק</b>. כל משחק שאתה מנצח מקדם אותך בקריירה, משחקן שכונה ועד כוכב עולמי.</p><p>בוא אראה לך איך זה עובד, זה לוקח דקה.</p>${next('יאללה, מתחילים ←')}`;
+    else if(st==='install')body=`<div class="confetti">📲</div><h3>קודם כל: האצטדיון במסך הבית</h3><p>ככה תפתח אותו בלחיצה אחת, כמו אפליקציה.</p>${ios?`<ol class="dlist"><li>לוחצים על כפתור <b>השיתוף</b> <span class="kb">⬆️</span> (בתחתית ספארי, או ב־⋯)</li><li>גוללים ובוחרים <b>"הוספה למסך הבית"</b></li><li>לוחצים <b>"הוסף"</b>, ופותחים מהאייקון החדש ⚽</li></ol>`:`<ol class="dlist"><li>לוחצים על <b>⋮</b> (שלוש הנקודות למעלה בכרום)</li><li>בוחרים <b>"הוספה למסך הבית"</b> או <b>"התקנת אפליקציה"</b></li><li>מאשרים, ופותחים מהאייקון החדש ⚽</li></ol>`}${next('הבא ←')}`;
+    else if(st==='push')body=`<div class="confetti">🔔</div><h3>תזכורת לאימון</h3><p>כל שחקן טוב מתאמן קצת כל יום. נפעיל תזכורת קטנה בערב, כדי שלא תפספס אימון.</p><p>אחרי הלחיצה, הטלפון ישאל אם לאשר התראות: לוחצים <b>"אישור"</b> / <b>"Allow"</b>.</p><div class="btns"><button class="btn brass" data-act="footPush">להפעיל תזכורות 🔔</button><button class="btn ghost" data-act="footStep">אחר כך</button></div>`;
+    else body=`<div class="bpop">${playerSVG(3,120)}</div><h3>ככל שתתאמן, תעלה בקריירה 🌟</h3><p>כל משחק שתסיים ב־85% ומעלה נותן לך <b>ציוד חדש</b> ומעלה אותך <b>שלב בקריירה</b>.</p>${row(0)}<div class="btns"><button class="btn brass" data-act="footClose">לאצטדיון ⚽</button></div>`;
+    return wrap(dots+body)}
+  if(M.kind==='all'){const lv=footLv();return wrap(`<h3>הקריירה שלך</h3>${FOOT_LV.map((d,k)=>`<div class="dlv ${k<=lv?'got':''} ${k===lv?'cur':''}"><span>${k<=lv?d.e:'🔒'}</span><span><b>${k+1}. ${esc(d.n)}</b><small>${k<=lv?esc(d.it):k===0?'נקודת ההתחלה':'אחרי '+k+' משחקים'}</small></span></div>`).join('')}<div class="btns"><button class="btn brass" data-act="footClose">סגירה</button></div>`)}
+  const D=FOOT_LV[M.lv],fin=M.lv===FOOT_LV.length-1;
+  return wrap(`<div class="confetti">${fin?'🌟🏆🌟':'⚽🎉'}</div><div class="bpop">${playerSVG(M.lv,fin?170:150)}</div><h3>${fin?'כוכב עולמי! 🌟':pick(['גוווול! עלית שלב! ⚽','איזה משחק! 🔥','אתה תותח! 💪','ניצחון! 🏆'])}</h3><p>קיבלת: <b>${D.e} ${esc(D.it)}</b></p><p>השלב שלך עכשיו: <b>${esc(D.n)}</b></p><p>${esc(D.s)}</p>${!fin?`<p>עוד ${FOOT_LV.length-1-M.lv} משחקים עד <b>כוכב עולמי</b> 🌟</p>`:''}${row(M.lv)}<div class="btns"><button class="btn brass" data-act="footClose">${fin?'אני כוכב עולמי! 🏆':'ממשיכים לשחק! ⚽'}</button><button class="btn ghost" data-act="footAll">כל השלבים</button></div>`)}
 const mallOn=()=>THEME()==='shop'&&!!S.profile&&!isParent();
 function mallStoreOf(id){return MALL_STORES[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%MALL_STORES.length]}
 function mallP(){const p=S.progress;if(!p.mall||typeof p.mall!=='object')p.mall={earn:0,cps:[],buys:[]};const m=p.mall;m.cps=m.cps||[];m.buys=m.buys||[];m.earn=m.earn||0;return m}
