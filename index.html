@@ -25,7 +25,8 @@ var KIDS={
   ariel:  {skin:'shop',   short:'Ariel',   manifest:'manifest-ariel.webmanifest',   classSlots:2, general:true},
   shaili: {skin:'dance',  short:'Shai-Li', manifest:'manifest-shaili.webmanifest',  oneMap:true, classSlots:2},
   yonatan:{skin:'city',   short:'Yonatan', manifest:'manifest-yonatan.webmanifest', male:true},
-  noam:   {skin:'football', short:'Noam', manifest:'manifest-noam.webmanifest', icon:'noam', male:true, classSlots:2}
+  noam:   {skin:'football', short:'Noam', manifest:'manifest-noam.webmanifest', icon:'noam', male:true, classSlots:2},
+  omer:   {skin:'football', short:'Omer', manifest:'manifest-omer.webmanifest', icon:'noam', male:true, oneMap:true, classSlots:2}
 };
 function KID(id){if(id===undefined){try{id=(S.profile&&S.profile.child)||CHILD}catch(e){id=''}}return KIDS[id]||{}}
 </script>
@@ -578,7 +579,7 @@ function procAdd(tag){const m=/subject:(.+)$/.exec(String(tag||''));const a=LS.g
 function procList(){if(!S.pendingPhotos)return [];return LS.get(PRK(),[]).filter(x=>Date.now()-x.t<4*864e5)}
 function procSubjects(){return [...new Set(procList().map(x=>x.s||''))]}
 function procBannerHTML(){if(isParent()||!S.pendingPhotos)return '';const subs=procSubjects().filter(Boolean);const n=S.pendingPhotos;
-  return `<div class="newbanner procb"><span class="gift">⏳</span><span>${SHL()?'הריקוד החדש שלך בהכנה!':'החומר ששלחת בעיבוד'}<small>${n===1?'קובץ אחד מחכה':n+' קבצים מחכים'}${subs.length?' · '+subs.map(esc).join(', '):''} · ${SHL()?'כשהוא מוכן הוא יופיע בסטודיו 💃':'כשהוא מוכן הוא יופיע כאי חדש במפה'}</small></span></div>`}
+  return `<div class="newbanner procb"><span class="gift">⏳</span><span>${SHL()?(THEME()==='football'?'המשחק החדש שלך בהכנה!':'הריקוד החדש שלך בהכנה!'):'החומר ששלחת בעיבוד'}<small>${n===1?'קובץ אחד מחכה':n+' קבצים מחכים'}${subs.length?' · '+subs.map(esc).join(', '):''} · ${SHL()?(THEME()==='football'?'כשהוא מוכן הוא יופיע באצטדיון ⚽':'כשהוא מוכן הוא יופיע בסטודיו 💃'):'כשהוא מוכן הוא יופיע כאי חדש במפה'}</small></span></div>`}
 function SHL(){return !!(typeof S!=='undefined'&&S.profile&&KID(S.profile.child).oneMap)}
 const LS={get(k,d){try{const v=localStorage.getItem('voy:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('voy:'+k,JSON.stringify(v))}catch(e){}}};
 let KEY=LS.get('key','');
@@ -598,7 +599,7 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='96';
+const APP_VERSION='97';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -1097,7 +1098,7 @@ const subjOf=i=>i.subject||(i.lang==='he'?'עברית':'אנגלית');
 function subjectTracks(all){const byC=(a,b)=>String(a.created||'').localeCompare(String(b.created||''));const PAL=['#ff6fb5','#b98cff','#4fd1c5','#ffcf4a','#5ab0ff','#f2a93b'];
   const groups={};all.filter(i=>i.kind!=='daily').sort(byC).forEach(i=>{const g=subjOf(i);(groups[g]=groups[g]||[]).push(i)});const out=[];
   Object.keys(groups).forEach((g,gi)=>{const list=groups[g],open=list.filter(i=>!isDone(i)),done=list.filter(isDone);const [ic,flag]=SUBJ_IC[g]||['🎶',PAL[gi%PAL.length]];
-    const base={k:'s'+gi,t:g,ic,flag,none:'כל הריקודים ב'+g+' הושלמו!'};
+    const base={k:'s'+gi,t:g,ic,flag,none:(THEME()==='football'?'כל המשחקים ב':'כל הריקודים ב')+g+' הושלמו!'};
     if(!open.length){out.push({...base,active:done[done.length-1],replay:true,done:done.slice(0,-1),started:[],queue:[]});return}
     const rest=open.slice(2);out.push({...base,active:open[0],done,started:rest.filter(i=>S.progress.best[i.id]),queue:rest.filter(i=>!S.progress.best[i.id])});
     if(open[1])out.push({...base,k:'s'+gi+'b',lane:2,active:open[1],done:[],started:[],queue:[]})});
@@ -1323,8 +1324,8 @@ function viewMap(){
       ${nodes}
     </svg></section>
     ${archive}
-    <p class="maphint">${T.some(t=>t.active||t.done.length)?THEME()==='city'?'כל משימה שמסיימים (70% ומעלה ברוב הכרטיסים) פותחת את המשימה הבאה. בסוף מחכה מבחן 🏁':SHL()?'לכל מקצוע יש מסלול משלו, ואפשר לרקוד כמה ריקודים במקביל. ריקוד שמסיימים ב־85% ומעלה נותן בגד חדש 💃':(classSlots()>1?'אפשר לשחק בשני מגרשים במקביל. כשמנצחים באחד':'בכל מסלול יש אי אחד פעיל. כשכובשים אותו')+' (70% ברוב התחנות) נפתח הבא בתור.'
-      :THEME()==='city'?'עוד אין משימות. ברגע שיעלה חומר חדש, המשימה הראשונה תופיע כאן 🚗':(SHL()?(S.pendingPhotos?'הריקוד הראשון שלך בהכנה ⏳ כשהוא מוכן הוא יופיע כאן 💃':'עוד אין ריקודים. כשתצלמי חומר בלשונית "צילום" (בכל מקצוע), הריקוד הראשון שלך יופיע כאן 💃'):'עוד אין איים. כשאבא יעלה חומר מהכיתה, האי הראשון יופיע כאן.')}</p>`;
+    <p class="maphint">${T.some(t=>t.active||t.done.length)?THEME()==='city'?'כל משימה שמסיימים (70% ומעלה ברוב הכרטיסים) פותחת את המשימה הבאה. בסוף מחכה מבחן 🏁':SHL()?(THEME()==='football'?'לכל מקצוע יש מסלול משלו, ואפשר לשחק בכמה מגרשים במקביל. משחק שמסיימים ב־85% ומעלה נותן ציוד חדש ⚽':'לכל מקצוע יש מסלול משלו, ואפשר לרקוד כמה ריקודים במקביל. ריקוד שמסיימים ב־85% ומעלה נותן בגד חדש 💃'):(classSlots()>1?'אפשר לשחק בשני מגרשים במקביל. כשמנצחים באחד':'בכל מסלול יש אי אחד פעיל. כשכובשים אותו')+' (70% ברוב התחנות) נפתח הבא בתור.'
+      :THEME()==='city'?'עוד אין משימות. ברגע שיעלה חומר חדש, המשימה הראשונה תופיע כאן 🚗':(SHL()?(THEME()==='football'?(S.pendingPhotos?'המשחק הראשון שלך בהכנה ⏳ כשהוא מוכן הוא יופיע כאן ⚽':'עוד אין משחקים. כשתצלם חומר בלשונית "צילום" (בכל מקצוע), המשחק הראשון שלך יופיע כאן ⚽'):S.pendingPhotos?'הריקוד הראשון שלך בהכנה ⏳ כשהוא מוכן הוא יופיע כאן 💃':'עוד אין ריקודים. כשתצלמי חומר בלשונית "צילום" (בכל מקצוע), הריקוד הראשון שלך יופיע כאן 💃'):'עוד אין איים. כשאבא יעלה חומר מהכיתה, האי הראשון יופיע כאן.')}</p>`;
 }
 function trackLabel(i){if((SHL()||isSubjL(i))&&i.kind!=='daily'){const g=subjOf(i);return ((SUBJ_IC[g]||['🎶'])[0])+' '+g}const t=TRACKS.find(x=>x.k===trackOf(i))||MATH_TRACKS.find(x=>x.k===trackOf(i))||(trackOf(i)==='daily'?{ic:'📖',t:'סיפור יומי'}:trackOf(i)==='ymx'?{ic:'🔢',t:'מספרים מכוונים'}:null);return t?t.ic+' '+t.t:''}
 function viewMapLegacy(){
@@ -2385,7 +2386,7 @@ function viewCamera(){
   </section>
   <section class="card">
     <h2>מתי זה הופך לתרגול?</h2>
-    <p>כל ערב החומר החדש עובר עיבוד, ${SHL()?'ולמחרת מחכה לך ריקוד חדש בסטודיו. רוצה מוקדם יותר? לחצי על הכפתור ונכין אותו מהר יותר 💃':'ולמחרת מחכה לך אי חדש במפה. רוצה מוקדם יותר? אפשר לבקש מאבא לעבד עכשיו.'}</p>
+    <p>כל ערב החומר החדש עובר עיבוד, ${SHL()?(THEME()==='football'?'ולמחרת מחכה לך משחק חדש באצטדיון. רוצה מוקדם יותר? לחץ על הכפתור ונכין אותו מהר יותר ⚽':'ולמחרת מחכה לך ריקוד חדש בסטודיו. רוצה מוקדם יותר? לחצי על הכפתור ונכין אותו מהר יותר 💃'):'ולמחרת מחכה לך אי חדש במפה. רוצה מוקדם יותר? אפשר לבקש מאבא לעבד עכשיו.'}</p>
     <p class="sub">ממתינים לעיבוד בדרייב: <b>${S.pendingPhotos||0}</b></p>
     ${(()=>{const sent=S.pendingPhotos&&LS.get('reqfor:'+UPK(),-1)===S.pendingPhotos;return `<button class="btn" data-act="reqProcess" ${S.pendingPhotos&&!sent?'':'disabled'}>${sent?'✓ הבקשה נשלחה, החומר בהכנה':'בקשת עיבוד עכשיו'}</button>`})()}
   </section>`;
