@@ -599,7 +599,7 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='97';
+const APP_VERSION='98';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -1021,7 +1021,7 @@ function allIslands(){
   const list=book.length?book:legacy?ISLANDS.map(i=>({...i,kind:'base'})):[];
   if(S.classWords.length>=4)list.push({id:'cove',kind:'class',name:'מפרץ המטמון',en:'Treasure Cove',topic:'מילים מהכיתה',words:S.classWords.map(w=>({en:w.en,he:w.he,ex:w.ex||''}))});
   dailyIslands().forEach(x=>list.push(x));
-  (S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.notice||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'אי חדש',en:l.en||'',topic:l.topic||(l.source==='זום'?'משיעור הזום':'מחומר שצילמת'),words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'||(l.subject&&!/אנגלית|english/i.test(l.subject))?'he':undefined,subject:l.subject||'',terms:l.terms&&typeof l.terms==='object'?l.terms:{},mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],zoomId:l.zoomId||'',zoomDate:l.zoomDate||'',howto:typeof l.howto==='string'?l.howto:'',howtoTitle:l.howtoTitle||'',order:+l.order||0,simple:!!l.simple,write:!!l.write,examOnly:!!l.examOnly,exam:l.exam&&typeof l.exam==='object'?l.exam:null,created:l.created||''})});
+  (S.lessons||[]).forEach(l=>{if(!l||!l.id||Array.isArray(l.islands)||l.schedule||l.notice||l.roundsFor||l.dailyStory)return;list.push({id:'L-'+l.id,kind:'lesson',name:l.name||'אי חדש',en:l.en||'',topic:l.topic||(l.source==='זום'?'משיעור הזום':'מחומר שצילמת'),words:(l.words||[]).filter(w=>w&&w.en&&w.he),story:l.story&&l.story.qs&&l.story.qs.length?l.story:null,stories:Array.isArray(l.stories)?l.stories.filter(x=>x&&x.qs&&x.qs.length&&(x.text||x.paras)):[],lang:l.lang==='he'||(l.subject&&!/אנגלית|english/i.test(l.subject))?'he':undefined,subject:l.subject||'',terms:l.terms&&typeof l.terms==='object'?l.terms:{},mistakes:l.mistakes||[],source:l.source||'',games:Array.isArray(l.games)?l.games:[],text:l.text&&Array.isArray(l.text.paras)?l.text:null,dialogues:l.dialogues||[],zoomId:l.zoomId||'',zoomDate:l.zoomDate||'',howto:typeof l.howto==='string'?l.howto:'',howtoTitle:l.howtoTitle||'',order:+l.order||0,simple:!!l.simple,write:!!l.write,examOnly:!!l.examOnly,exam:l.exam&&typeof l.exam==='object'?l.exam:null,askFirst:l.askFirst&&typeof l.askFirst==='object'?l.askFirst:null,created:l.created||''})});
   if(isGM())return list.filter(gilMath);
   if(WORLD==='subj'){const g=curSubj();return list.filter(i=>isSubjL(i)&&!gilMath(i)&&(!g||i.subject===g))}
   if(!SHL())return list.filter(i=>!isSubjL(i));
@@ -1181,9 +1181,10 @@ function render(){
   }
   if(S.screen&&S.screen.name==='write')setTimeout(wrInit,0);
   if(S.confirm&&S.tab==='map')v.insertAdjacentHTML('beforeend',confirmHTML());
+  if(S.gate&&S.tab==='map'&&!S.confirm)v.insertAdjacentHTML('beforeend',gateHTML());
   if(S.ref&&LANG()==='ar')v.insertAdjacentHTML('beforeend',refHTML());
   if(false){ymCheckBoat();if(!S.ymModal)ymParentBoat();if(S.ymModal)v.insertAdjacentHTML('beforeend',ymModalHTML())}
-  if(S.tab==='map'&&!S.confirm&&(S.screen.name==='map'||S.screen.name==='result')){checkFleet();if(S.boatModal)v.insertAdjacentHTML('beforeend',boatModalHTML());checkMall();if(S.mallModal&&!S.boatModal)v.insertAdjacentHTML('beforeend',mallModalHTML());checkDance();if(S.danceModal&&!S.boatModal&&!S.mallModal)v.insertAdjacentHTML('beforeend',danceModalHTML());checkFoot();if(S.footModal&&!S.boatModal&&!S.mallModal&&!S.danceModal)v.insertAdjacentHTML('beforeend',footModalHTML())}
+  if(S.tab==='map'&&!S.confirm&&!S.gate&&(S.screen.name==='map'||S.screen.name==='result')){checkFleet();if(S.boatModal)v.insertAdjacentHTML('beforeend',boatModalHTML());checkMall();if(S.mallModal&&!S.boatModal)v.insertAdjacentHTML('beforeend',mallModalHTML());checkDance();if(S.danceModal&&!S.boatModal&&!S.mallModal)v.insertAdjacentHTML('beforeend',danceModalHTML());checkFoot();if(S.footModal&&!S.boatModal&&!S.mallModal&&!S.danceModal)v.insertAdjacentHTML('beforeend',footModalHTML())}
   updateMeter();refreshRecUI();setSync();armBack();
   if(S.tab==='map'&&S.screen.name==='map'){const c=document.querySelector('.isl.cur');if(c&&!S._scrolledMap){S._scrolledMap=true;c.scrollIntoView({block:'center'})}}else S._scrolledMap=false;
   const cb=$('#camBadge');const n=S.shots.filter(s=>s.status!=='ok').length;cb.hidden=!n;cb.textContent=n;
@@ -2621,7 +2622,9 @@ document.addEventListener('click',e=>{
     case 'fleet':S.boatModal={kind:'fleet',from:S.boatModal&&S.boatModal.kind};render();break;
     case 'bmClose':{const m=S.boatModal;S.boatModal=null;const fk=THEME()==='desert'?'caravanIntro':'fleetIntro';if(m&&(m.kind==='intro'||m.from==='intro')&&!S.progress[fk]){S.progress[fk]=1;saveState('progress')}render();break;}
     case 'locked':sfx.bad();toast('האי עדיין נעול. 70% במשחק המילים של האי הקודם יפתחו אותו');break;
-    case 'island':navTo({act:'island',id:el.dataset.id});break;
+    case 'island':{const gi=islandById(el.dataset.id),ga=gi&&gi.askFirst;if(ga&&!(S.gateOk||{})[gi.id]){const pend=(ga.after||[]).map(x=>islandById('L-'+x)).filter(x=>x&&!isDone(x));if(pend.length){S.gate={id:gi.id,title:ga.title||'רגע לפני',text:ga.text||'',pend:pend.map(x=>x.name)};render();break}}navTo({act:'island',id:el.dataset.id});break;}
+    case 'gateBack':S.gate=null;render();break;
+    case 'gateGo':{const g=S.gate;S.gate=null;if(g){(S.gateOk=S.gateOk||{})[g.id]=1;navTo({act:'island',id:g.id})}break;}
     case 'station':{
       const id=el.dataset.id,k=el.dataset.k,i=islandById(id);if(!i)break;
       kRun++;clearTimeout(kTimer);
@@ -3543,9 +3546,12 @@ function navTo(t,force){
   else if(t.act==='island'){const id=t.id||S.screen.id;S.tab='map';S.screen=id?{name:'island',id}:{name:'map'};markSeen(id)}
   render();scrollTo({top:0});
 }
+// askFirst: אי (למשל מבחן מסכם) שמקפיץ הודעה מההורה כשנכנסים אליו לפני שסיימו את האיים ב-after
+function gateHTML(){const g=S.gate;return `<div class="cfwrap" role="dialog" aria-modal="true"><div class="cfbox"><h3>${esc(g.title)}</h3><p>${esc(g.text).replace(/\n/g,'<br>')}</p><p><b>עוד לא סיימת:</b><br>${g.pend.map(n=>'• '+esc(n)).join('<br>')}</p><div class="btns"><button class="btn brass" data-act="gateBack">חוזרת לאיים</button><button class="btn ghost" data-act="gateGo">להיכנס בכל זאת</button></div></div></div>`}
 function confirmHTML(){return `<div class="cfwrap" role="dialog" aria-modal="true"><div class="cfbox"><h3>לצאת באמצע?</h3><p>ההתקדמות בתרגיל הזה לא תישמר. אפשר להמשיך מאיפה שהפסקת.</p><div class="btns"><button class="btn brass" data-act="cfStay">להמשיך לתרגל</button><button class="btn ghost" data-act="cfGo">לצאת</button></div></div></div>`}
 function goBack(){
   if(S.confirm){S.confirm=null;render();return true}
+  if(S.gate){S.gate=null;render();return true}
   if(S.relink&&KEY){S.relink=false;render();return true}
   if(S.tab!=='map'){stopAll();S.tab='map';render();scrollTo({top:0});return true}
   const sc=S.screen;if(!sc||sc.name==='map')return false;
