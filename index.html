@@ -599,7 +599,7 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='98';
+const APP_VERSION='99';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -826,7 +826,12 @@ function resetChildState(){Object.assign(S,{progress:{unlocked:1,best:{},xp:0},s
 var isGM=()=>WORLD==='math'&&!!KID().mathFromLessons;
 var MATH_SUBJ=/^(מתמטיקה|חשבון|גיאומטריה|גאומטריה)$/;
 var gilMath=i=>!!KID().mathFromLessons&&isSubjL(i)&&MATH_SUBJ.test(i.subject);
-function subjNames(){const me=(S.profile&&S.profile.child)||CHILD;if(KID(me).oneMap)return [];const k='subjs:'+me;if(WORLD!=='ar'&&S.loaded){const a=[...new Set((S.lessons||[]).filter(l=>l&&l.subject&&!/אנגלית|english/i.test(l.subject)&&!(KID(me).mathFromLessons&&MATH_SUBJ.test(l.subject))).map(l=>l.subject))];LS.set(k,a);return a}return LS.get(k,[])}
+function subjsIn(ls,me){return [...new Set((ls||[]).filter(l=>l&&l.subject&&!/אנגלית|english/i.test(l.subject)&&!(KID(me).mathFromLessons&&MATH_SUBJ.test(l.subject))).map(l=>l.subject))]}
+function subjNames(){const me=(S.profile&&S.profile.child)||CHILD;if(KID(me).oneMap)return [];const k='subjs:'+me;if(WORLD!=='ar'&&S.loaded){const a=subjsIn(S.lessons,me);LS.set(k,a);return a}return LS.get(k,[])}
+/* בעולם הערבית השרת מחזיר רק את שיעורי הערבית, ולכן רשימת לשוניות המקצוע נשמרת מהפעם האחרונה. מקצוע חדש לא הופיע עד מעבר לאנגלית (v99): טוענים ברקע את רשימת השיעורים הרגילה, לכל היותר פעם ב־5 דקות */
+async function refreshSubjs(){const me=CHILD;if(!KEY||!me||KID(me).oneMap||WORLD!=='ar')return;const tk='subjsAt:'+me;if(Date.now()-(LS.get(tk,0)||0)<3e5)return;LS.set(tk,Date.now());
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,c:me,action:'load'})});const j=await r.json();if(!j||!j.ok||!j.state||!Array.isArray(j.state.lessons)||me!==CHILD)return;
+    const a=subjsIn(j.state.lessons,me),k='subjs:'+me;if(JSON.stringify(a)!==JSON.stringify(LS.get(k,[]))){LS.set(k,a);render()}}catch(e){console.warn(e)}}
 /* general:true (אריאל, v96): כשאין שיעורי אנגלית פתוחים, לשונית "אנגלית" הריקה מוסתרת ונפתחים ישר במקצוע הכללי */
 function enEmpty(){return !!KID().general&&S.loaded&&subjNames().length>0&&!(S.lessons||[]).some(l=>l&&l.id&&!l.notice&&!l.schedule&&!l.roundsFor&&(!l.subject||/אנגלית|english/i.test(l.subject)))}
 function fixWorld(){if(WORLD==='en'&&enEmpty()){WORLD='subj';_trk=null;applyProfile()}}
@@ -904,7 +909,7 @@ async function loadAll(){
     clearTimeout(S._retry);const d=[5,15,30,60,120][Math.min(CONN.fails-1,4)]||120;S._retry=setTimeout(()=>{if(S.online===false&&KEY&&!S._inflight)loadAll()},d*1000)}
   finally{if(tok===S._loadTok)S._inflight=false}
   if(tok!==S._loadTok)return;
-  setSync();flush();flushUploads();syncPush();
+  setSync();flush();flushUploads();syncPush();if(S.online&&WORLD==='ar')refreshSubjs();
 }
 function setSync(){
   const d=$('#sync'),t=$('#syncTxt');if(!d)return;
