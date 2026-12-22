@@ -599,7 +599,7 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='99';
+const APP_VERSION='100';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -629,7 +629,7 @@ const CONN={fails:0,okAt:0,ch:'',lastErr:''};const zz=ms=>new Promise(r=>setTime
 async function withTO(fn,ms){const ac=window.AbortController?new AbortController():null;const tm=ac&&setTimeout(()=>ac.abort(),ms);try{return await fn(ac)}finally{clearTimeout(tm)}}
 async function apiLoadPost(ac){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,c:CHILD||undefined,w:WP(),action:'load',diag:CONN.fails||CONN.lastErr?{fails:CONN.fails,err:CONN.lastErr,ua:navigator.userAgent.slice(0,90)}:undefined}),signal:ac?ac.signal:undefined});const j=await r.json();if(!j.ok)throw new Error(j.error||'שגיאה');if(!j.state)throw new Error('no state');return j}
 async function apiGet(){const tries=[['post',apiLoadPost],['get',apiGet_],['post',apiLoadPost]];let last;
-  for(let i=0;i<tries.length;i++){const [ch,fn]=tries[i];try{const j=await withTO(fn,30000);CONN.ch=ch;CONN.okAt=Date.now();CONN.fails=0;CONN.lastErr='';return j}
+  for(let i=0;i<tries.length;i++){const [ch,fn]=tries[i];try{const j=await withTO(fn,120000);CONN.ch=ch;CONN.okAt=Date.now();CONN.fails=0;CONN.lastErr='';return j}
     catch(e){last=e;if(/bad key/.test(e&&e.message))throw e;CONN.lastErr=ch+': '+String(e&&e.message||e).slice(0,80);if(i<tries.length-1)await zz(i?3000:400)}}
   CONN.fails++;throw last}
 async function apiGet_(ac){const r=await fetch(API+'?key='+encodeURIComponent(KEY)+(CHILD?'&c='+encodeURIComponent(CHILD):'')+(WP()?'&w='+encodeURIComponent(WP()):'')+'&t='+Date.now(),{cache:'no-store',signal:ac?ac.signal:undefined});const j=await r.json();if(!j.ok)throw new Error(j.error||'שגיאה');return j}
@@ -889,7 +889,7 @@ function applyState(st,fromServer){
 }
 async function connTest(){const el=()=>document.getElementById('conntest');const out=[];const show=()=>{const e=el();if(e)e.textContent=out.join(' · ')};
   out.push(navigator.onLine?'אינטרנט ✓':'אין אינטרנט ✗');show();
-  for(const [n,fn] of [['שמירה/קריאה',apiLoadPost],['קריאה ישנה',apiGet_]]){const t0=Date.now();try{await withTO(fn,30000);out.push(n+' ✓ '+((Date.now()-t0)/1000).toFixed(1)+'ש׳')}catch(e){out.push(n+' ✗ '+String(e&&e.message||e).slice(0,40))}show()}
+  for(const [n,fn] of [['שמירה/קריאה',apiLoadPost],['קריאה ישנה',apiGet_]]){const t0=Date.now();try{await withTO(fn,120000);out.push(n+' ✓ '+((Date.now()-t0)/1000).toFixed(1)+'ש׳')}catch(e){out.push(n+' ✗ '+String(e&&e.message||e).slice(0,40))}show()}
   if(S.online===false&&out.some(x=>x.includes('✓')))loadAll()}
 async function loadAll(){
   applyProfile();const c=LS.get(cacheKey(),null);
@@ -898,7 +898,7 @@ async function loadAll(){
   S.activeSec=(S.session.minutes||0)*60;
   S.loaded=true;fixWorld();render();
   if(!KEY)return;
-  const tok=S._loadTok=(S._loadTok||0)+1,at0=CHILD+'|'+WORLD;S._inflight=true;
+  const tok=S._loadTok=(S._loadTok||0)+1,at0=CHILD+'|'+WORLD;S._inflight=true;setSync();
   try{const j=await apiGet();if(tok!==S._loadTok||at0!==CHILD+'|'+WORLD)return;S.online=true;setRole(j.role);
     if(j.profile){const was=CHILD;S.profile=j.profile;S.children=j.children||null;LS.set('profile',j.profile);if(j.children)LS.set('children',j.children);
       if(!CHILD||j.role!=='parent'){const ch=CHILD!==j.profile.child;CHILD=j.profile.child;LS.set('child',CHILD);if(ch)WORLD=LS.get('world:'+CHILD,'en')}
@@ -918,7 +918,7 @@ function setSync(){
   if(S.online===false&&!navigator.onLine){d.className='sync off';t.textContent='אין אינטרנט, שומר בטלפון';return}
   if(S.online===false){d.className='sync off';t.innerHTML='<button class="syncbtn" data-act="retry">⚠️ אין חיבור לשרת · לנסות שוב</button>';return}
   if(pend||upBusy){d.className='sync wait';t.textContent='שומר בדרייב…';return}
-  d.className='sync ok';t.textContent=isParent()?'הכל שמור · מצב הורה':'הכל שמור';
+  if(S._inflight){d.className='sync wait';t.textContent='טוען עדכונים… עד דקה'}else{d.className='sync ok';t.textContent=isParent()?'הכל שמור · מצב הורה':'הכל שמור'}
   const ws=$('#worldSwitch');if(ws){const wl=S.profile&&S.profile.child===CHILD&&S.online!==false&&worldsOf().length>1?worldsOf():null;ws.hidden=!wl;if(wl)ws.innerHTML=wl.map(x=>`<button data-act="world" data-id="${esc(x.id)}" aria-pressed="${x.id===(WORLD==='subj'?'subj:'+curSubj():WORLD)}">${x.id==='ar'?'🏜️':x.id==='math'?'🔢':/^subj:/.test(x.id)?((SUBJ_IC[x.id.slice(5)]||['📘'])[0]):'🌊'} ${esc(x.label)}</button>`).join('')+(LANG()==='ar'?'<button data-act="ref" class="refbtn">🔤 א־ב</button>':'')}
   const sw=$('#kidSwitch');if(sw){const kids=isParent()&&S.children&&S.children.length>1?S.children:null;sw.hidden=!kids;if(kids)sw.innerHTML=kids.map(c=>`<button data-act="kid" data-id="${esc(c.id)}" aria-pressed="${c.id===CHILD}">${esc(c.name)}</button>`).join('')}
 }
