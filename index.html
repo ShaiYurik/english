@@ -604,7 +604,7 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='101';
+const APP_VERSION='102';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
@@ -841,7 +841,10 @@ async function refreshSubjs(){const me=CHILD;if(!KEY||!me||KID(me).oneMap||WORLD
 function enEmpty(){return !!KID().general&&S.loaded&&subjNames().length>0&&!(S.lessons||[]).some(l=>l&&l.id&&!l.notice&&!l.schedule&&!l.roundsFor&&(!l.subject||/אנגלית|english/i.test(l.subject)))}
 function fixWorld(){if(WORLD==='en'&&enEmpty()){WORLD='subj';_trk=null;applyProfile()}}
 function worldsOf(){let w=(S.profile&&S.profile.worlds)||[{id:'en',label:'אנגלית'}];if(KID().mathWorld&&!w.some(x=>x.id==='math'))w=[...w,{id:'math',label:'חשבון'}];const sn=subjNames();if(sn.length)w=[...w.filter(x=>x.id!=='subj'),...sn.map(g=>({id:'subj:'+g,label:g.replace(/"/g,'״')}))];if(enEmpty())w=w.filter(x=>x.id!=='en');return w}
-function switchWorld(w){if(/^subj:/.test(w)){const g=w.slice(5);SUBJ=g;LS.set('subjSel:'+(CHILD||'yuvik'),g);if(WORLD==='subj'){render();document.querySelectorAll('#worldSwitch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id==='subj:'+g)));window.scrollTo(0,0);return}w='subj'}if(w===WORLD)return;WORLD=w;LS.set('world:'+(CHILD||'yuvik'),w);if(S.profile)S.profile={...S.profile,world:w};resetChildState();applyProfile();S.loaded=false;render();loadAll()}
+function switchWorld(w){if(/^subj:/.test(w)){const g=w.slice(5);SUBJ=g;LS.set('subjSel:'+(CHILD||'yuvik'),g);if(WORLD==='subj'){render();document.querySelectorAll('#worldSwitch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id==='subj:'+g)));window.scrollTo(0,0);return}w='subj'}if(w===WORLD)return;const wp0=WP(),had=S.loaded;WORLD=w;
+  // אנגלית, חשבון ולשוניות המקצוע חולקים אותם נתונים: מעבר ביניהן לא טוען מחדש ולא זורק טעינה שבדרך (v102)
+  if(had&&WP()===wp0){LS.set('world:'+(CHILD||'yuvik'),w);if(S.profile)S.profile={...S.profile,world:w};_trk=null;S.screen={name:'map'};applyProfile();fixWorld();render();setSync();window.scrollTo(0,0);if(!S._inflight&&(S.online!==true||Date.now()-CONN.okAt>60e3))loadAll();return}
+  LS.set('world:'+(CHILD||'yuvik'),w);if(S.profile)S.profile={...S.profile,world:w};resetChildState();applyProfile();S.loaded=false;render();loadAll()}
 function switchChild(id){if(!isParent()||id===CHILD)return;CHILD=id;LS.set('child',id);WORLD='en';LS.set('world:'+id,'en');const ch=(S.children||[]).find(c=>c.id===id);S.profile={child:id,name:ch?ch.name:id,grade:ch?ch.grade:'',world:'en',worlds:[{id:'en',label:'אנגלית'}],features:{zoom:!!KID(id).zoom,cal:true,camera:true,readtext:true}};LS.set('profile',S.profile);resetChildState();applyProfile();S.loaded=false;render();loadAll()}
 function setRole(r){
   r=r==='parent'?'parent':r==='viewer'?'viewer':'child';
@@ -903,8 +906,8 @@ async function loadAll(){
   S.activeSec=(S.session.minutes||0)*60;
   S.loaded=true;fixWorld();render();
   if(!KEY)return;
-  const tok=S._loadTok=(S._loadTok||0)+1,at0=CHILD+'|'+WORLD;S._inflight=true;setSync();
-  try{const j=await apiGet();if(tok!==S._loadTok||at0!==CHILD+'|'+WORLD)return;S.online=true;setRole(j.role);
+  const tok=S._loadTok=(S._loadTok||0)+1,at0=CHILD+'|'+(WP()||'');S._inflight=true;setSync();
+  try{const j=await apiGet();if(tok!==S._loadTok||at0!==CHILD+'|'+(WP()||''))return;S.online=true;setRole(j.role);
     if(j.profile){const was=CHILD;S.profile=j.profile;S.children=j.children||null;LS.set('profile',j.profile);if(j.children)LS.set('children',j.children);
       if(!CHILD||j.role!=='parent'){const ch=CHILD!==j.profile.child;CHILD=j.profile.child;LS.set('child',CHILD);if(ch)WORLD=LS.get('world:'+CHILD,'en')}
       if(j.profile.world&&j.profile.world!==WORLD&&WORLD!=='math'&&WORLD!=='subj'){WORLD=j.profile.world}
@@ -914,6 +917,7 @@ async function loadAll(){
     clearTimeout(S._retry);const d=[5,15,30,60,120][Math.min(CONN.fails-1,4)]||120;S._retry=setTimeout(()=>{if(S.online===false&&KEY&&!S._inflight)loadAll()},d*1000)}
   finally{if(tok===S._loadTok)S._inflight=false}
   if(tok!==S._loadTok)return;
+  if((isGM()||WORLD==='subj')&&S.tab==='map'&&S.screen.name==='map'&&!(tracks()||[]).length)render();
   setSync();flush();flushUploads();syncPush();if(S.online&&WORLD==='ar')refreshSubjs();
 }
 function setSync(){
@@ -1253,6 +1257,7 @@ function updateMeter(){
 function viewMap(){
   if(!CHILD&&KEY&&S.online!==true)return `<div class="ihead"><h2>${S.online===false?'⚠️ עוד לא הצלחנו להתחבר':'מתחברים…'}</h2><p>${S.online===false?'בפתיחה הראשונה צריך חיבור לשרת כדי לדעת של מי האפליקציה. מנסים שוב לבד כל כמה שניות.':'טוענים את האיים שלך.'}</p>${S.online===false?'<p><button class="syncbtn" data-act="retry">לנסות שוב עכשיו</button></p>':''}</div>`;
   const T0=tracks();if(!T0)return viewMapLegacy();
+  if(!T0.length)return `<div class="ihead"><h2>${S._inflight?'⏳ טוענים את האיים…':'עוד אין כאן איים'}</h2><p>${S._inflight?'זה יכול לקחת עד דקה. האיים יופיעו כאן לבד.':'איים חדשים יופיעו כאן כשיעלה חומר.'}</p></div>`;
   updateAlerts();
   // שי־לי: במה קומפקטית + "ריקוד הבא" שמזמין להעלות עוד חומר
   const dnC=THEME()==='dance'&&SHL()&&!isParent();const T=dnC?[...T0,{k:'teaser',teaser:true,t:'',ic:'',active:null,done:[],started:[],queue:[]}]:T0;
@@ -1291,7 +1296,8 @@ function viewMap(){
       <g transform="translate(-27,54)">${[0,1,2].map(n=>`<path transform="translate(${n*18},0) scale(.62)" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${n<st?'#d6a64a':'#2a5878'}"/>`).join('')}</g>
       ${t.queue.length?`<text x="0" y="84" text-anchor="middle" font-family="Assistant" font-size="11" fill="#86a2b6">עוד ${t.queue.length} בתור</text>`:t.replay?`<text x="0" y="84" text-anchor="middle" font-family="Assistant" font-size="11" fill="#86a2b6">🏆 לתרגול חוזר עד שיעלה חדש</text>`:t.k==='daily'&&t.dailyDone?`<text x="0" y="84" text-anchor="middle" font-family="Assistant" font-size="11" fill="#86a2b6">${t.dailyLast?'✓ סיימת את כל הסיפור!':'✓ קראת היום · הקטע הבא מחר'}</text>`:''}
     </g>`}).join('');
-  const nw=T.map(t=>t.active).filter(i=>i&&isNewIsland(i)).sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')))[0];
+  const ord=isGM()||WORLD==='subj',cr=i=>String(i.created||''),dy=i=>cr(i).slice(0,10);   // במקצוע עם סדר: האי הראשון מהקבוצה החדשה
+  const nw=T.map(t=>t.active).filter(i=>i&&isNewIsland(i)).sort((a,b)=>ord?(dy(b).localeCompare(dy(a))||cr(a).localeCompare(cr(b))):cr(b).localeCompare(cr(a)))[0];
   const lateT=T.filter(t=>t.active&&!t.replay&&!t.quiet&&!isNewIsland(t.active)&&waitInfo(t.active).days>=2).sort((a,b)=>waitInfo(b.active).days-waitInfo(a.active).days)[0];
   const banner=nw?`<button class="newbanner" data-act="island" data-id="${esc(nw.id)}"><span class="gift">🎁</span><span>${TW('newT')}<small>${trackLabel(nw)} · ${esc(nw.name)}</small></span><span class="go">${TW('go')}</span></button>`
     :lateT?`<button class="newbanner late" data-act="island" data-id="${esc(lateT.active.id)}"><span class="gift">⏰</span><span>${TW('isl')} "${esc(lateT.active.name)}" מחכה לך כבר ${waitInfo(lateT.active).days} ימים<small>${lateT.ic} ${lateT.t} · כמה דקות וממשיכים</small></span><span class="go">${TW('late')}</span></button>`:'';
