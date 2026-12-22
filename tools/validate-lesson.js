@@ -6,7 +6,7 @@
 
 'use strict';
 
-const KNOWN_KINDS = ['mc', 'fill', 'odd', 'pic', 'tf', 'sort', 'pairs', 'order', 'open', 'recite', 'play'];
+const KNOWN_KINDS = ['mc', 'fill', 'odd', 'pic', 'tf', 'sort', 'pairs', 'order', 'open', 'recite', 'play', 'steps', 'maze'];
 const TOP_KEYS = new Set([
   'id', 'name', 'en', 'subject', 'topic', 'lang', 'simple', 'howto', 'howtoTitle', 'text', 'terms',
   'games', 'words', 'source', 'order', 'exam', 'write', 'track', 'date', 'created',
@@ -83,6 +83,10 @@ function validateLesson(L) {
       });
       return;
     }
+    if (g.kind === 'maze') {
+      if (!isArr(g.cells) || !g.cells.length || !isArr(g.start)) err(`${at}: צריך cells ו־start`);
+      return;
+    }
     const items = g.items || g.sets;
     if (!isArr(items) || !items.length) return err(`${at}: items חסר או ריק`);
 
@@ -109,6 +113,17 @@ function validateLesson(L) {
         if (!it || !isStr(it.s)) err(`${p}.s (המשפט) חסר`);
         if (typeof (it && it.t) !== 'boolean') err(`${p}.t: true או false`);
         if (it && it.t === false && !isStr(it.fix)) warn(`${p}: משפט לא נכון בלי fix (התיקון)`);
+      });
+    } else if (g.kind === 'steps') {
+      items.forEach((it, j) => {
+        const p = `${at}.items[${j}]`;
+        if (!it || !isStr(it.q)) err(`${p}.q חסר`);
+        if (!isArr(it && it.steps) || !it.steps.length) return err(`${p}.steps חסר`);
+        it.steps.forEach((s, k) => {
+          if (s.ord) { if (!isArr(s.ord) || s.ord.length < 2) err(`${p}.steps[${k}].ord`); }
+          else if (s.o) { if (!Number.isInteger(s.a) || s.a < 0 || s.a >= s.o.length) err(`${p}.steps[${k}].a: מספר התשובה הנכונה`); }
+          else if (!isStr(s.p) || !/^-?(\d+ )?\d+(\/\d+)?$/.test(s.a)) err(`${p}.steps[${k}]: צריך p ותשובה מספרית a`);
+        });
       });
     } else if (g.kind === 'order') {
       items.forEach((it, j) => { if (!isArr(it) || it.length < 2) err(`${at}.items[${j}]: צריך רשימה של לפחות 2 שלבים`); });

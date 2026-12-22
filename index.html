@@ -20,7 +20,7 @@
    goalMin: יעד דקות יומי (ברירת מחדל 5) · classSlots: כמה איי כיתה פתוחים בבת אחת (ברירת מחדל 1)
    מפתחות localStorage עם 'yuvik' כברירת מחדל נשארים כמו שהם, כדי לא לאבד נתונים שמורים. */
 var KIDS={
-  yuvik:  {skin:'sea',    short:'Yuvik',   manifest:'manifest.webmanifest',         quietAnswers:true, mathWorld:true, zoom:true, legacyExamDate:true, legacyTracks:true, voyage:true, ymMath:true},
+  yuvik:  {skin:'sea',    short:'Yuvik',   manifest:'manifest.webmanifest',         quietAnswers:true, mathWorld:true, mathFromLessons:true, zoom:true, legacyExamDate:true, legacyTracks:true, voyage:true},
   gil:    {skin:'tennis', short:'GilGul',  manifest:'manifest-gil.webmanifest',     mathWorld:true, mathFromLessons:true, goalMin:4, classSlots:2},
   ariel:  {skin:'shop',   short:'Ariel',   manifest:'manifest-ariel.webmanifest',   classSlots:2, general:true},
   shaili: {skin:'dance',  short:'Shai-Li', manifest:'manifest-shaili.webmanifest',  oneMap:true, classSlots:2},
@@ -466,6 +466,11 @@ textarea.paste{width:100%;min-height:80px;border-radius:12px;border:1px solid va
 .ymfig text{direction:ltr;unicode-bidi:embed}.ymfig{max-width:100%;height:auto;background:#fff;border-radius:12px;align-self:center}
 .ymans{min-height:54px;border:2.5px solid #cfdbe4;border-radius:14px;background:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:6px}.ymans.bad{border-color:var(--signal)}.ymans.okb{border-color:#2f9468;background:#eef9f3}.ymans .ph{color:#a7b6c2;font-size:17px;font-weight:600}
 .ymkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.ymk{border:0;border-radius:12px;background:#eef3f7;color:var(--ink);font-size:22px;font-weight:800;padding:11px 0}.ymk:active{background:#d6e3ec}
+.mq{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}.mq sup{font-size:.62em;line-height:0;vertical-align:.62em;margin-inline-start:1px}.mq .rt2{display:inline-flex;align-items:stretch;vertical-align:middle}.mq .rt2>i{font-style:normal}.mq .rt2>span{border-top:2px solid currentColor;padding:1px 3px 0;margin-top:3px}.mq .fr2{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.78em;line-height:1.35;margin:0 3px}.mq .fr2>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.stq{font-size:30px;font-weight:800;text-align:center;padding:12px 4px;overflow-x:auto}.stq.long{font-size:23px}.stway{display:grid;gap:6px}.stl{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#eef9f3;border-radius:12px;padding:8px 12px;font-size:19px;font-weight:700;color:var(--ink)}.stl.sh{background:#fff6df}.stl small{font-weight:600;color:var(--ink2);font-size:14px}.stnow{border:2px solid var(--brass);border-radius:14px;padding:10px 12px;display:grid;gap:8px;text-align:center}.stnow .t{font-weight:700;font-size:17px}.stnow .p{font-size:25px;font-weight:800}
+.ymkeys.st4{grid-template-columns:repeat(4,1fr);gap:6px}.st4 .ymk{padding:9px 0}.stnow .ymans{min-height:46px}
+.stopt{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.stopt .opt{text-align:center;font-size:20px}.stopt.w{grid-template-columns:1fr}.stopt.w .opt{font-size:18px}
+.mzw{overflow:auto;max-width:100%;border-radius:12px;direction:ltr;border:2px solid #33475b}.mzg{display:grid;gap:3px;background:#33475b;width:max-content;padding:3px}.mzc{border:0;border-radius:6px;background:#fff;color:#1f2a36;min-width:96px;min-height:56px;padding:4px 6px;font:inherit;font-size:16px;font-weight:700}.mzc.on{background:#cdeedd}.mzc.at{background:#2f9468;color:#fff}.mzc.no{background:#f7d9d3;text-decoration:line-through}.mzc.near{box-shadow:inset 0 0 0 3px var(--brass)}.mzc.sel{background:#fff1c4}
 .ymopts{display:grid;gap:8px}.ymopts .opt{text-align:center;font-size:20px}.ymopts .opt.sel{border-color:var(--sea);background:#e6f3f9}
 .ymsol{background:#f6f9fb;border-radius:12px;padding:10px 12px}.ymsol summary{font-weight:700;cursor:pointer}
 .ymend{align-items:center;text-align:center}.ymend .ymwatch,.ymby{text-align:start;width:100%}
@@ -599,14 +604,14 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='100';
+const APP_VERSION='101';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   UPD.updating=!!j.updating;UPD.msg=j.msg||'';UPD.ver=j.version||null;UPD.pendingReload=!!(UPD.ver&&String(UPD.ver)!==APP_VERSION&&!UPD.updating&&LS.get('reloadedFor','')!==String(UPD.ver));showUpd();maybeReload()}catch(e){}}
 function showUpd(){let el=document.getElementById('updBanner');if(!el){el=document.createElement('div');el.id='updBanner';el.className='updbanner';document.body.appendChild(el)}
   el.hidden=!(UPD.updating||UPD.pendingReload);el.innerHTML=UPD.updating?`⏳ האפליקציה מתעדכנת עכשיו. אפשר להמשיך בעוד דקה-שתיים, ומה שעשית נשמר.${UPD.msg?`<small>${esc(UPD.msg)}</small>`:''}`:UPD.pendingReload?'✨ יש גרסה חדשה. היא תיטען כשתסיימי את התרגיל.':''}
-function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','recite','play','open','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
+function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','steps','maze','recite','play','open','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
 setInterval(()=>{if(document.visibilityState==='visible')checkStatus()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkStatus()});
 /* ---- תזכורות בטלפון (Web Push) ---- */
@@ -1157,7 +1162,7 @@ function isUnlocked(i){
 }
 function stars(pct){return pct>=90?3:pct>=70?2:pct>=50?1:0}
 function islandStars(id){const i=islandById(id);if(i&&i.kind==='book'){const r=islandRatio(i);const any=stationsOf(i).some(s=>s.scored&&(S.progress.best[id]||{})[s.k]!=null);return !any?0:r>=1?3:r>=.66?2:r>=.5?1:0}const b=S.progress.best[id]||{};return stars(b.quiz||0)}
-const GAME_DESC={open:'כותבים תשובה במילים שלך ובודקים מול נקודות המפתח',play:'מקשיבים, מנגנים בפסנתר ומקבלים תיקון',recite:'אומרים בקול ובודקים מילה במילה',mc:'שאלות על מה שקראת',fill:'משלימים את החסר',odd:'מוצאים את המילה שלא שייכת',pic:'מתאימים מילה לתמונה',tf:'נכון או לא נכון, ומתקנים',sort:'ממיינים מילים לסירות',pairs:'משחק זיכרון',order:'מסדרים לפי מה שקרה קודם'};
+const GAME_DESC={steps:'פותרים שלב אחר שלב וכותבים את הדרך',maze:'עוברים רק בתרגילים שנפתרו נכון',open:'כותבים תשובה במילים שלך ובודקים מול נקודות המפתח',play:'מקשיבים, מנגנים בפסנתר ומקבלים תיקון',recite:'אומרים בקול ובודקים מילה במילה',mc:'שאלות על מה שקראת',fill:'משלימים את החסר',odd:'מוצאים את המילה שלא שייכת',pic:'מתאימים מילה לתמונה',tf:'נכון או לא נכון, ומתקנים',sort:'ממיינים מילים לסירות',pairs:'משחק זיכרון',order:'מסדרים לפי מה שקרה קודם'};
 
 /* ============ RENDER ============ */
 function render(){
@@ -1181,7 +1186,7 @@ function render(){
   else{
     const sc=S.screen;
     if(typeof PV!=='undefined'&&PV.rec&&(!sc||sc.name!=='play'))plVoiceOff();
-    const map={open:viewOpen,play:viewPlay,recite:viewRecite,write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
+    const map={steps:viewSteps,maze:viewMaze,open:viewOpen,play:viewPlay,recite:viewRecite,write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
     v.innerHTML=(map[sc.name]||viewMap)();
   }
   if(S.screen&&S.screen.name==='write')setTimeout(wrInit,0);
@@ -1567,6 +1572,8 @@ function buildGame(i,n){
     items.forEach(it=>{if(it.ans!=null)it.a=[it.o.indexOf(it.ans)]});
     return {name:'game',kind:'mc',id:i.id,n,title:g.title,items,idx:0,correct:0,picked:[],answered:false,missed:[]};
   }
+  if(g.kind==='steps')return {name:'steps',id:i.id,n,title:g.title,items:g.items,idx:0,correct:0,...stFresh(g.items[0])};
+  if(g.kind==='maze')return {name:'maze',id:i.id,n,title:g.title,items:[g],g,at:g.start.slice(),path:[g.start.join()],bad:[],ask:null,msg:null,tries:0,right:0,end:false};
   if(g.kind==='open'){const rk='opR:'+i.id+':'+n,r=+LS.get(rk,0)||0;const items=g.sets?g.sets.map(st=>st[r%st.length]):g.items.slice();return {name:'open',id:i.id,n,title:g.title+(g.sets?' · סט '+(r%Math.max(...g.sets.map(x=>x.length))+1):''),rk:g.sets?rk:null,items,idx:0,got:0,tot:0,missed:[],res:null,txt:'',hint:false,listening:false}}
   if(g.kind==='play')return {name:'play',id:i.id,n,title:g.title,items:g.items.map(it=>({...it,m:(it.notes||[]).map(plNote).filter(x=>x!=null)})),idx:0,correct:0,got:[],missed:[],res:null,self:false,mode:'live',phase:'idle',voice:!!LS.get('plVoice',false),log:[],report:null};
   if(g.kind==='recite')return {name:'recite',id:i.id,n,title:g.title,items:g.items.slice(),idx:0,correct:0,missed:[],said:'',res:null,listening:false,kb:false};
@@ -1864,6 +1871,66 @@ function opJudge(sc,txt){const q=sc.items[sc.idx];sc.txt=txt;sc.res={hit:q.keys.
 function opMic(sc){if(!SRClass){toast('אין כאן הכתבה קולית. כותבים במקלדת');return}const el=document.getElementById('opTxt');if(el)sc.txt=el.value;
   try{const r=new SRClass();r.lang='he-IL';r.interimResults=false;r.continuous=false;sc.listening=true;render();
     r.onresult=e=>{const t=e.results[0][0].transcript;sc.txt=((sc.txt||'').trim()+' '+t).trim()};r.onend=()=>{sc.listening=false;if(S.screen===sc)render()};r.onerror=()=>{};r.start()}catch(e){sc.listening=false;render()}}
+/* ---- steps / maze (v101): תרגילי חשבון שבהם כותבים את הדרך שלב אחר שלב, ומבוך תרגילים ----
+   כתיב מתמטי: ^3 או ^{15} = חזקה · √{...} = שורש · {a|b} = שבר · * = כפל. בתוך טקסט עברי: [[...]]
+   steps: items:[{l?,q,steps:[{t?,p,a} | {t?,p?,o:[...],a:index} | {t?,ord:[...]}], h? רמז, w? הסבר}]  ·  maze: cells:[[{e,v,t,fix}|{chest:1}]], start:[r,c] */
+function mqIn(s){let o='',i=0;const grp=k=>{let d=0;for(let j=k;j<s.length;j++){if(s[j]==='{')d++;else if(s[j]==='}'&&!--d)return j}return s.length};
+  while(i<s.length){const c=s[i];
+    if(c==='^'){if(s[i+1]==='{'){const e=grp(i+1);o+='<sup>'+mqIn(s.slice(i+2,e))+'</sup>';i=e+1}else{o+='<sup>'+esc(s[i+1])+'</sup>';i+=2}}
+    else if(c==='√'&&s[i+1]==='{'){const e=grp(i+1);o+='<span class="rt2"><i>√</i><span>'+mqIn(s.slice(i+2,e))+'</span></span>';i=e+1}
+    else if(c==='{'){const e=grp(i),b=s.slice(i+1,e);let d=0,m=-1;for(let j=0;j<b.length;j++){if(b[j]==='{')d++;else if(b[j]==='}')d--;else if(b[j]==='|'&&!d){m=j;break}}
+      o+=m<0?mqIn(b):'<span class="fr2"><span>'+mqIn(b.slice(0,m))+'</span><span>'+mqIn(b.slice(m+1))+'</span></span>';i=e+1}
+    else{o+=c==='-'?MI:c==='*'?'·':esc(c);i++}}
+  return o}
+const mq=s=>`<span class="mq" dir="ltr">${mqIn(String(s))}</span>`;
+const mqT=s=>String(s||'').split(/\[\[(.*?)\]\]/).map((x,k)=>k%2?mq(x):esc(x)).join('');
+const mqA=a=>String(a).replace(/^(-?)(\d+) (\d+)\/(\d+)$/,'$1$2{$3|$4}').replace(/^(-?)(\d+)\/(\d+)$/,'$1{$2|$3}');
+const mqO=o=>/[\u0590-\u05FF]/.test(o)?mqT(o):mq(o);
+function stFresh(it){const o=(it.steps[0]||{}).ord;return {k:0,inp:'',tries:0,log:[],hint:false,msg:'',clean:true,fin:false,ordN:0,ordS:o?shuffle(o.map((x,k)=>k)):null}}
+function stLine(s,a){return s.o?(s.p?mq(s.p.includes('?')?s.p.replace('?',s.o[a]):s.p)+' ':'')+(s.p&&s.p.includes('?')?'':mqO(s.o[a])):mq(s.p.includes('?')?s.p.replace('?',mqA(s.a)):s.p+' = '+mqA(s.a))}
+function stStepDone(shown){const sc=S.screen,it=sc.items[sc.idx],s=it.steps[sc.k];if(shown)sc.clean=false;sc.log.push({t:s.t||'',h:s.ord?s.ord.map(mq).join(' &lt; ').replace(/^(.*)$/,'<span dir="ltr" style="line-height:1.9">$1</span>'):stLine(s,s.a),sh:shown});
+  sc.k++;sc.inp='';sc.tries=0;sc.hint=false;sc.msg=shown?'זה הפתרון של השלב. ממשיכים הלאה:':'';const nx=it.steps[sc.k];
+  if(!nx){sc.fin=true;sc.msg='';if(sc.clean)sc.correct++}else if(nx.ord){sc.ordN=0;sc.ordS=shuffle(nx.ord.map((x,k)=>k))}
+  shown?sfx.bad():sfx.ok();render()}
+function stWrong(m){const sc=S.screen;sc.tries++;if(sc.tries>=2){stStepDone(true);return}sc.msg=m;sc.hint=true;sc.inp='';sfx.bad();render()}
+function stAnswer(k){const sc=S.screen;if(!sc||sc.name!=='steps'||sc.fin)return;const s=sc.items[sc.idx].steps[sc.k];if(!s.o)return;if(k===s.a)stStepDone(false);else if(s.o.length===2){stStepDone(true)}else{sc.inp='';stWrong('לא בדיוק. חושבים שוב ומנסים עוד פעם 🙂')}}
+function stCheck(){const sc=S.screen;const s=sc.items[sc.idx].steps[sc.k];const v=qParse(sc.inp),a=qParse(s.a);if(!sc.inp.trim())return;
+  if(!v){sc.msg='לא הבנתי את המספר. שבר כותבים כך: 3/4, ומספר מעורב עם רווח: 5 7/8';sfx.bad();render();return}
+  if(qEq(v,a)){stStepDone(false);return}
+  stWrong(qEq(v,qN(a))?'המספר נכון! רק הסימן לא. בודקים פלוס או מינוס 🙂':'עוד לא. מחשבים שוב לאט 🙂')}
+function stKey(k){const sc=S.screen;if(!sc||sc.name!=='steps'||sc.fin)return;const s=sc.items[sc.idx].steps[sc.k];if(s.o||s.ord)return;
+  if(k==='ok'){stCheck();return}if(k==='⌫')sc.inp=sc.inp.slice(0,-1);else if(sc.inp.length<12)sc.inp+=k==='␣'?' ':k===MI?'-':k;sc.msg='';render()}
+function stOrd(k){const sc=S.screen;const s=sc.items[sc.idx].steps[sc.k];if(!s.ord||k<sc.ordN)return;if(k===sc.ordN){sc.ordN++;sc.msg='';if(sc.ordN===s.ord.length){const bad=sc.tries>1;sc.clean=sc.clean&&!bad;stStepDone(false)}else{sfx.tap();render()}}else{sc.tries++;sc.msg='יש מספר קטן יותר. מי שלילי והכי רחוק מ־0?';if(sc.ordN>3)sc.msg='יש מספר קטן יותר. בודקים שוב את הערכים.';sfx.bad();render()}}
+function stNext(){const sc=S.screen;if(!sc.fin)return;if(sc.idx<sc.items.length-1){sc.idx++;Object.assign(sc,stFresh(sc.items[sc.idx]));render();scrollTo({top:0})}else finishActivity('g'+sc.n,sc.title,sc.correct,sc.items.length,[])}
+function viewSteps(){const sc=S.screen,i=islandById(sc.id),it=sc.items[sc.idx],s=it.steps[sc.k];
+  const hint=it.h&&!sc.fin||s&&s.h;const ht=s&&s.h||it.h;
+  return gameHead(sc,i,sc.items.length,sc.idx)+`
+  ${it.l?`<div class="sub" style="text-align:center">${esc(it.l)}</div>`:''}<div class="stq${String(it.q).length>22?' long':''}">${mqO(it.q)}</div>
+  ${sc.log.length?`<div class="stway">${sc.log.map(l=>`<div class="stl${l.sh?' sh':''}"><small>${l.sh?'👀':'✓'} ${mqT(l.t)}</small><span>${l.h}</span></div>`).join('')}</div>`:''}
+  ${sc.fin?`<div class="fb ${sc.clean?'ok':''}">${sc.clean?praiseOf(sc):'הגעת לסוף הדרך 👍'}</div>${it.w?`<div class="fixbox"><div>💡 ${mqT(it.w)}</div></div>`:''}<div class="btns"><button class="btn brass" data-act="stNext">${sc.idx===sc.items.length-1?'לתוצאות':'לתרגיל הבא'}</button></div>`:`<div class="stnow">
+    ${s.t?`<div class="t">${mqT(s.t)}</div>`:''}${s.p&&s.p!==it.q?`<div class="p">${mq(s.o||s.p.includes('?')?s.p:s.p+' = ?')}</div>`:''}
+    ${sc.msg?`<div class="fb bad">${esc(sc.msg)}</div>`:''}${sc.hint&&ht?`<div class="hintbox"><div>💡 ${mqT(ht)}</div></div>`:hint?`<div><button class="btn ghost small" data-act="stHint">💡 רמז</button></div>`:''}
+    ${s.ord?`<div class="stopt">${sc.ordS.map(k=>`<button class="opt ${k<sc.ordN?'ok':''}" data-act="stOrd" data-k="${k}" ${k<sc.ordN?'disabled':''}>${k<sc.ordN?`<small style="display:block">מקום ${k+1}</small>`:''}${mq(s.ord[k])}</button>`).join('')}</div>`
+    :s.o?`<div class="stopt${s.o.some(x=>x.length>12)?' w':''}" ${s.o.some(x=>/[\u0590-\u05FF]/.test(x))?'':'dir="ltr"'}>${s.o.map((o,k)=>`<button class="opt" data-act="stOpt" data-k="${k}">${mqO(o)}</button>`).join('')}</div>`
+    :`<div class="ymans" dir="ltr">${sc.inp?mq(sc.inp):'<span class="ph">התשובה שלך</span>'}</div><div class="ymkeys st4" dir="ltr">${['7','8','9','⌫','4','5','6',MI,'1','2','3','/','0','␣'].map(c=>`<button class="ymk" data-act="stKey" data-k="${c}">${c==='␣'?'רווח':c}</button>`).join('')}<button class="btn brass" style="grid-column:span 2" data-act="stKey" data-k="ok" ${sc.inp.trim()?'':'disabled'}>בדיקה ✓</button></div>`}
+  </div>`}</section>`}
+function mzNear(sc,c){const [r,k]=c.split(',').map(Number);return Math.abs(r-sc.at[0])+Math.abs(k-sc.at[1])===1}
+function mzSay(v){const sc=S.screen;if(!sc.ask)return;const [r,k]=sc.ask.split(',').map(Number),c=sc.g.cells[r][k],ok=v===!!c.t;sc.tries++;if(ok){sc.right++;sfx.ok()}else sfx.bad();
+  if(c.t){sc.path.push(sc.ask);sc.at=[r,k]}else sc.bad.push(sc.ask);
+  sc.msg={ok,h:(ok?'נכון! ':'לא בדיוק. ')+(c.t?'התרגיל פתור נכון, אפשר לעבור. ':'התרגיל לא פתור נכון, אי אפשר לעבור כאן. ')+(c.fix||'')};sc.ask=null;
+  const N=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const x=(sc.g.cells[sc.at[0]+a]||[])[sc.at[1]+b];return x&&x.chest});if(N){sc.end=true;sfx.win()}
+  render()}
+function viewMaze(){const sc=S.screen,i=islandById(sc.id),g=sc.g,A=sc.at.join();const q=sc.ask&&g.cells[sc.ask.split(',')[0]][sc.ask.split(',')[1]];
+  setTimeout(()=>{const w=document.querySelector('.mzw'),e=w&&w.querySelector('.at');if(e){w.scrollLeft=e.offsetLeft-w.clientWidth/2+e.offsetWidth/2;w.scrollTop=e.offsetTop-w.clientHeight/2+e.offsetHeight/2}},0);
+  return `<button class="back" data-act="island" data-id="${esc(sc.id)}">${I.back} ${esc(i.name)}</button><section class="card"><div class="qtop"><span>${esc(sc.title)}</span><span>${sc.right} החלטות נכונות מתוך ${sc.tries}</span></div>
+  <p class="sub">🏴‍☠️ עוזרים לפיראט להגיע לתיבת האוצר. בוחרים משבצת צמודה (למעלה, למטה או לצדדים, לא באלכסון) ובודקים: פתור נכון? עוברים. לא נכון? מחפשים דרך אחרת. אפשר גם לחזור אחורה.</p>
+  <div class="mzw" style="max-height:320px;position:relative"><div class="mzg" style="grid-template-columns:repeat(${g.cells[0].length},auto)">${g.cells.map((row,r)=>row.map((c,k)=>{const id=r+','+k;const cl=id===A?'at':sc.path.includes(id)?'on':sc.bad.includes(id)?'no':'';return `<button class="mzc ${cl} ${!sc.end&&mzNear(sc,id)&&!sc.bad.includes(id)&&!c.chest?'near':''} ${sc.ask===id?'sel':''}" data-act="mzPick" data-c="${id}">${c.chest?'<span style="font-size:30px">🧰</span>':mq(c.e+' = '+c.v)}</button>`}).join('')).join('')}</div></div>
+  ${sc.msg?`<div class="fixbox"><div>${sc.msg.ok?'✅':'💡'} ${mqT(sc.msg.h)}</div></div>`:''}
+  ${sc.end?`<div class="fb ok">🎉 מצאת את הדרך לאוצר!</div><div class="btns"><button class="btn brass" data-act="mzEnd">לתוצאות</button></div>`:q?`<div class="stnow"><div class="t">האם זה פתור נכון?</div><div class="p">${mq(q.e+' = '+q.v)}</div><div class="stopt"><button class="opt" data-act="mzSay" data-v="1">✓ נכון, עוברים</button><button class="opt" data-act="mzSay" data-v="0">✗ לא נכון</button></div></div>`:'<p class="sub">לוחצים על משבצת עם מסגרת זהובה.</p>'}</section>`}
+addEventListener('keydown',e=>{const sc=S.screen;if(!sc||sc.name!=='steps'||S.tab!=='map'||e.metaKey||e.ctrlKey||/input|textarea/i.test((e.target||{}).tagName||''))return;
+  if(e.key==='Enter'){e.preventDefault();sc.fin?stNext():stKey('ok');return}
+  const k=e.key==='Backspace'?'⌫':e.key===' '?'␣':e.key==='-'?MI:/^[0-9\/]$/.test(e.key)?e.key:null;if(k){e.preventDefault();stKey(k)}});
+
 function viewOpen(){const sc=S.screen;const i=islandById(sc.id);const q=sc.items[sc.idx];const r=sc.res;
   const body=!r?`<textarea id="opTxt" class="optxt" dir="rtl" rows="5" placeholder="כתבי כאן את התשובה במילים שלך…">${esc(sc.txt||'')}</textarea>
       <div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="opMic">${sc.listening?'👂 מקשיבה…':'🎤 להכתיב'}</button><button class="btn brass" data-act="opCheck">בדיקה ✓</button></div>
@@ -2531,6 +2598,14 @@ document.addEventListener('click',e=>{
       if(g!==q.gi&&sc.tryAt!==sc.idx){sc.tryAt=sc.idx;sc.wrong1=g;sfx.bad();sc.missed.push(q.w);render();break}   // טעות ראשונה: נסי שוב
       const second=sc.tryAt===sc.idx;sc.pick=g;sc.answered=true;sc.wasOk=g===q.gi;
       if(sc.wasOk){if(!second)sc.correct++;sfx.ok()}else{sfx.bad()}render();break;}
+    case 'stKey':stKey(el.dataset.k);break;
+    case 'stOpt':stAnswer(+el.dataset.k);break;
+    case 'stOrd':stOrd(+el.dataset.k);break;
+    case 'stHint':sc.hint=true;sfx.tap();render();break;
+    case 'stNext':stNext();break;
+    case 'mzPick':{const g=sc.g,c=el.dataset.c;if(sc.end||!mzNear(sc,c))break;if(sc.path.includes(c)){sc.at=c.split(',').map(Number);sc.ask=null;sc.msg=null}else if(!sc.bad.includes(c)){sc.ask=c;sc.msg=null}sfx.tap();render();break;}
+    case 'mzSay':mzSay(el.dataset.v==='1');break;
+    case 'mzEnd':finishActivity('g'+sc.n,sc.title,sc.right,sc.tries,[]);break;
     case 'gNext':{sc.answered=false;sc.picked=[];sc.pick=null;
       const total=sc.items.length;if(sc.idx<total-1){sc.idx++;render()}else gameDone(sc,sc.correct,total,sc.missed);break;}
     case 'memo':{if(sc.lock)break;const c=sc.cards[+el.dataset.k];if(c.open||c.done)break;c.open=true;sfx.flip();say(c.t);
@@ -3535,6 +3610,8 @@ function inProgress(sc){if(!sc||S.tab!=='map')return false;switch(sc.name){
   case 'spell':return sc.idx>0||sc.built.length>0;
   case 'write':return sc.idx>0||sc.ink.length>0;
   case 'recite':return sc.idx>0||!!sc.res;
+  case 'steps':return sc.idx>0||sc.k>0||!!sc.inp;
+  case 'maze':return sc.tries>0;
   case 'open':return sc.idx>0||!!sc.res||!!sc.txt;
   case 'play':return sc.idx>0||!!sc.res;
   case 'quiz':case 'sounds':case 'fix':return sc.idx>0||!!sc.answered;
