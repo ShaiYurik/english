@@ -470,6 +470,8 @@ textarea.paste{width:100%;min-height:80px;border-radius:12px;border:1px solid va
 .stq{font-size:30px;font-weight:800;text-align:center;padding:12px 4px;overflow-x:auto}.stq.long{font-size:23px}.stway{display:grid;gap:6px}.stl{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#eef9f3;border-radius:12px;padding:8px 12px;font-size:19px;font-weight:700;color:var(--ink)}.stl.sh{background:#fff6df}.stl small{font-weight:600;color:var(--ink2);font-size:14px}.stnow{border:2px solid var(--brass);border-radius:14px;padding:10px 12px;display:grid;gap:8px;text-align:center}.stnow .t{font-weight:700;font-size:17px}.stnow .p{font-size:25px;font-weight:800}
 .ymkeys.st4{grid-template-columns:repeat(4,1fr);gap:6px}.st4 .ymk{padding:9px 0}.stnow .ymans{min-height:46px}
 .stopt{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.stopt .opt{text-align:center;font-size:20px}.stopt.w{grid-template-columns:1fr}.stopt.w .opt{font-size:18px}
+.arx,.fol b,.fov{font-family:"Noto Naskh Arabic","Geeza Pro","Amiri",serif}.arx{font-size:1.18em;line-height:1.5}
+.fo{display:grid;gap:6px}.fol{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;border:2px solid transparent;border-radius:12px;background:#fff;color:#1f2a36;padding:8px 12px;font:inherit;text-align:start}.fol b{font-size:20px}.fol .v{min-width:44%;min-height:32px;border-bottom:2px dotted #9aa7b3;text-align:center;font-weight:700;font-size:19px}.fol.sel{border-color:var(--brass);background:#fff8e6}.fol.ok{background:#e3f6ec}.fol.sh{background:#fff1cf}.fol small{display:block;color:#5b6875}.fobank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));background:var(--foam,#fff6fa);border-top:2px solid #0002;padding:8px 0;margin-top:8px}.fov{border:2px solid #c9d3dc;border-radius:12px;background:#fff;color:#1f2a36;font-size:20px;font-weight:700;padding:6px 14px;min-height:44px}
 .mzw{overflow:auto;max-width:100%;border-radius:12px;direction:ltr;border:2px solid #33475b}.mzg{display:grid;gap:3px;background:#33475b;width:max-content;padding:3px}.mzc{border:0;border-radius:6px;background:#fff;color:#1f2a36;min-width:96px;min-height:56px;padding:4px 6px;font:inherit;font-size:16px;font-weight:700}.mzc.on{background:#cdeedd}.mzc.at{background:#2f9468;color:#fff}.mzc.no{background:#f7d9d3;text-decoration:line-through}.mzc.near{box-shadow:inset 0 0 0 3px var(--brass)}.mzc.sel{background:#fff1c4}
 .ymopts{display:grid;gap:8px}.ymopts .opt{text-align:center;font-size:20px}.ymopts .opt.sel{border-color:var(--sea);background:#e6f3f9}
 .ymsol{background:#f6f9fb;border-radius:12px;padding:10px 12px}.ymsol summary{font-weight:700;cursor:pointer}
@@ -604,14 +606,14 @@ const curSubj=()=>{const sn=subjNames();return sn.includes(SUBJ)?SUBJ:(sn[0]||''
 const WP=()=>WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD:undefined;
 const NS=()=>(CHILD&&CHILD!=='yuvik'?CHILD+':':'')+(WORLD!=='en'&&WORLD!=='math'&&WORLD!=='subj'?WORLD+':':'');  // חשבון חולק את הנתונים של אנגלית
 const cacheKey=()=>NS()?'cache:'+NS():'cache';
-const APP_VERSION='102';
+const APP_VERSION='103';
 /* ---- עדכון אפליקציה: status.json באתר. updating=true מציג הודעה; version חדש = רענון כשלא באמצע תרגיל ---- */
 let UPD={updating:false,ver:null,pendingReload:false};
 async function checkStatus(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   UPD.updating=!!j.updating;UPD.msg=j.msg||'';UPD.ver=j.version||null;UPD.pendingReload=!!(UPD.ver&&String(UPD.ver)!==APP_VERSION&&!UPD.updating&&LS.get('reloadedFor','')!==String(UPD.ver));showUpd();maybeReload()}catch(e){}}
 function showUpd(){let el=document.getElementById('updBanner');if(!el){el=document.createElement('div');el.id='updBanner';el.className='updbanner';document.body.appendChild(el)}
   el.hidden=!(UPD.updating||UPD.pendingReload);el.innerHTML=UPD.updating?`⏳ האפליקציה מתעדכנת עכשיו. אפשר להמשיך בעוד דקה-שתיים, ומה שעשית נשמר.${UPD.msg?`<small>${esc(UPD.msg)}</small>`:''}`:UPD.pendingReload?'✨ יש גרסה חדשה. היא תיטען כשתסיימי את התרגיל.':''}
-function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','steps','maze','recite','play','open','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
+function maybeReload(){if(UPD.pendingReload&&!inProgress(S.screen)&&!(S.screen&&['game','form','steps','maze','recite','play','open','spell','write','quiz','sounds','fix','read2','readtext'].includes(S.screen.name))){UPD.pendingReload=false;LS.set('reloadedFor',String(UPD.ver));flush&&flush();setTimeout(()=>location.reload(),300)}}
 setInterval(()=>{if(document.visibilityState==='visible')checkStatus()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkStatus()});
 /* ---- תזכורות בטלפון (Web Push) ---- */
@@ -967,9 +969,12 @@ let enVoice=null;
 let arVoice=null;let heVoice=null;const vox=()=>HEI()?heVoice:LANG()==='ar'?arVoice:enVoice;
 function pickVoice(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices();heVoice=v.find(x=>/^(he|iw)/i.test(x.lang)&&/google/i.test(x.name))||v.find(x=>/^(he|iw)/i.test(x.lang))||null;arVoice=v.find(x=>/^ar/i.test(x.lang)&&/google/i.test(x.name))||v.find(x=>/^ar/i.test(x.lang))||null;enVoice=v.find(x=>/en[-_]US/i.test(x.lang)&&/samantha|google|female/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const AR_RE=/[\u0621-\u064A]/;const arV=t=>LANG()!=='ar'&&AR_RE.test(t);
+const arParts=t=>String(t).split(/([\u0621-\u065F][\u0621-\u065F ]*)/).map(x=>x.trim()).filter(x=>/[\p{L}\d]/u.test(x));
+function setV(u,t){const a=arV(t);u.lang=a?'ar-SA':TTS_LANG();const v=a?arVoice:vox();if(v)u.voice=v}
 function say(text,rate=.85){
   if(!('speechSynthesis' in window)){toast('הטלפון לא תומך בהקראה');return}
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=TTS_LANG();u.rate=rate;{const vv=vox();if(vv)u.voice=vv}speechSynthesis.speak(u);
+  speechSynthesis.cancel();(arV(text)?arParts(text):[text]).forEach(t=>{const u=new SpeechSynthesisUtterance(t);setV(u,t);u.rate=rate;speechSynthesis.speak(u)});
 }
 let paceRun=0;
 const hush=()=>{paceRun++;try{speechSynthesis.cancel()}catch(e){};const b=document.getElementById('stopSay');if(b)b.hidden=true};
@@ -977,7 +982,7 @@ const hush=()=>{paceRun++;try{speechSynthesis.cancel()}catch(e){};const b=docume
 setInterval(()=>{try{const b=document.getElementById('stopSay');if(!b)return;const on='speechSynthesis' in window&&(speechSynthesis.speaking||speechSynthesis.pending)&&S.screen&&S.screen.name==='game';if(b.hidden===!!on)b.hidden=!on}catch(e){}},250);
 const SPEEDS={n:{label:'רגיל',rate:.85},s:{label:'לאט',rate:.6},x:{label:'סופר איטי',rate:.5,wbw:true,gap:550}};
 const SPEED_ORDER=['n','s','x'];
-function utter(t,rate){const u=new SpeechSynthesisUtterance(t);u.lang=TTS_LANG();u.rate=rate;{const vv=vox();if(vv)u.voice=vv}return u}
+function utter(t,rate){const u=new SpeechSynthesisUtterance(t);setV(u,t);u.rate=rate;return u}
 function sayPaced(text,onWord,onEnd,sp){
   if(!('speechSynthesis' in window)){toast('הטלפון לא תומך בהקראה');return}
   const cfg=SPEEDS[sp||S.speed]||SPEEDS.n;hush();const run=++paceRun;
@@ -1166,7 +1171,7 @@ function isUnlocked(i){
 }
 function stars(pct){return pct>=90?3:pct>=70?2:pct>=50?1:0}
 function islandStars(id){const i=islandById(id);if(i&&i.kind==='book'){const r=islandRatio(i);const any=stationsOf(i).some(s=>s.scored&&(S.progress.best[id]||{})[s.k]!=null);return !any?0:r>=1?3:r>=.66?2:r>=.5?1:0}const b=S.progress.best[id]||{};return stars(b.quiz||0)}
-const GAME_DESC={steps:'פותרים שלב אחר שלב וכותבים את הדרך',maze:'עוברים רק בתרגילים שנפתרו נכון',open:'כותבים תשובה במילים שלך ובודקים מול נקודות המפתח',play:'מקשיבים, מנגנים בפסנתר ומקבלים תיקון',recite:'אומרים בקול ובודקים מילה במילה',mc:'שאלות על מה שקראת',fill:'משלימים את החסר',odd:'מוצאים את המילה שלא שייכת',pic:'מתאימים מילה לתמונה',tf:'נכון או לא נכון, ומתקנים',sort:'ממיינים מילים לסירות',pairs:'משחק זיכרון',order:'מסדרים לפי מה שקרה קודם'};
+const GAME_DESC={form:'ממלאים טופס: בוחרים מה מתאים לכל שורה',steps:'פותרים שלב אחר שלב וכותבים את הדרך',maze:'עוברים רק בתרגילים שנפתרו נכון',open:'כותבים תשובה במילים שלך ובודקים מול נקודות המפתח',play:'מקשיבים, מנגנים בפסנתר ומקבלים תיקון',recite:'אומרים בקול ובודקים מילה במילה',mc:'שאלות על מה שקראת',fill:'משלימים את החסר',odd:'מוצאים את המילה שלא שייכת',pic:'מתאימים מילה לתמונה',tf:'נכון או לא נכון, ומתקנים',sort:'ממיינים מילים לסירות',pairs:'משחק זיכרון',order:'מסדרים לפי מה שקרה קודם'};
 
 /* ============ RENDER ============ */
 function render(){
@@ -1190,7 +1195,7 @@ function render(){
   else{
     const sc=S.screen;
     if(typeof PV!=='undefined'&&PV.rec&&(!sc||sc.name!=='play'))plVoiceOff();
-    const map={steps:viewSteps,maze:viewMaze,open:viewOpen,play:viewPlay,recite:viewRecite,write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
+    const map={form:viewForm,steps:viewSteps,maze:viewMaze,open:viewOpen,play:viewPlay,recite:viewRecite,write:viewWrite,readtext:viewReadText,game:viewGame,spell:viewSpell,karaoke:viewKaraoke,read2:viewRead2,island:()=>viewIsland(sc.id),learn:viewLearn,quiz:viewQuiz,sounds:viewQuiz,fix:viewQuiz,readaloud:viewRead,unseen:viewUnseen,result:viewResult,ym:viewYM,ymStage:viewYMStage,ymEnd:viewYMEnd};
     v.innerHTML=(map[sc.name]||viewMap)();
   }
   if(S.screen&&S.screen.name==='write')setTimeout(wrInit,0);
@@ -1543,11 +1548,12 @@ function finishActivity(kind,title,correct,total,missed,extra){
 /* ============ BOOK GAMES ============ */
 const isLatinOld=s=>/[A-Za-z]/.test(s)&&!/[֐-׿]/.test(s);
 const isLatin=s=>LANG()==='ar'?/[\u0600-\u06FF]/.test(s):isLatinOld(s);
-const enSpan=s=>WORLD==='math'?fx(s):isLatin(s)?`<span class="en">${esc(s)}</span>`:esc(s);
+const enSpan=s=>WORLD==='math'?fx(s):isLatin(s)?`<span class="en">${esc(s)}</span>`:arx(s);
 // מילים באנגלית בשאלה: לחיצה משמיעה ומתרגמת (לא בתוך כפתורי תשובה)
 const tapEn=s=>String(s).split(/(\s+)/).map(t=>/[A-Za-z]/.test(t)?`<span class="w tw" data-act="sayw" data-text="${esc(t.replace(/[^A-Za-z']/g,''))}">${esc(t)}</span>`:esc(t)).join('');
 function fx(s){const fr=t=>t.replace(/(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)/g,(m,w,n1,d1,n2,d2)=>`<span class="mx">${w?`<b>${w}</b>`:''}<span class="fr"><i>${n1||n2}</i><i>${d1||d2}</i></span></span>`);return esc(s).replace(/\d[\d \u00f7\u00d7+=\/]*\d|\d/g,r=>/[\/\u00f7\u00d7+=]/.test(r)?`<span class="mrun" dir="ltr">${fr(r.trim())}</span>${/ $/.test(r)?' ':''}`:r)}
-const tx=s=>WORLD==='math'?fx(s):esc(s);
+const tx=s=>WORLD==='math'?fx(s):arx(s);
+function arx(s){return arV(s)?esc(s).replace(/[\u0621-\u065F]+( +[\u0621-\u065F]+)*/g,m=>`<span class="arx" lang="ar">${m}</span>`):esc(s)}
 function sentencesOf(text){return String(text).replace(/\s+/g,' ').split(/(?<=[.!?])\s+(?=[A-Z"])/).map(x=>x.trim()).filter(Boolean)}
 function readItems(i){
   let out=[];
@@ -1578,6 +1584,7 @@ function buildGame(i,n){
     items.forEach(it=>{if(it.ans!=null)it.a=[it.o.indexOf(it.ans)]});
     return {name:'game',kind:'mc',id:i.id,n,title:g.title,items,idx:0,correct:0,picked:[],answered:false,missed:[]};
   }
+  if(g.kind==='form')return {name:'form',id:i.id,n,title:g.title,items:g.items,idx:0,correct:0,missed:[],...foFresh(g.items[0])};
   if(g.kind==='steps')return {name:'steps',id:i.id,n,title:g.title,items:g.items,idx:0,correct:0,...stFresh(g.items[0])};
   if(g.kind==='maze')return {name:'maze',id:i.id,n,title:g.title,items:[g],g,at:g.start.slice(),path:[g.start.join()],bad:[],ask:null,msg:null,tries:0,right:0,end:false};
   if(g.kind==='open'){const rk='opR:'+i.id+':'+n,r=+LS.get(rk,0)||0;const items=g.sets?g.sets.map(st=>st[r%st.length]):g.items.slice();return {name:'open',id:i.id,n,title:g.title+(g.sets?' · סט '+(r%Math.max(...g.sets.map(x=>x.length))+1):''),rk:g.sets?rk:null,items,idx:0,got:0,tot:0,missed:[],res:null,txt:'',hint:false,listening:false}}
@@ -1598,7 +1605,7 @@ function oddFeedback(q,sc){const pk=q.o[sc.picked[0]];
   const head=sc.wasOk?'נכון! ':`בחרת <span class="en">${esc(pk)}</span>, אבל היא כן שייכת לקבוצה. המילה שלא שייכת היא <span class="en">${esc(q.ans)}</span>. `;
   return head+(q.why?`<br><span class="sub">${esc(q.why)}</span>`:'')+(q.tr?`<br><span class="sub" dir="ltr" style="display:inline-block">${esc(q.tr)}</span>`:'')}
 /* ---- רמז לפני התשובה: רמז שנכתב לשאלה, או הפסקה המתאימה מהסיכום, ובשאלות בלי טקסט: מוחקים שתי תשובות שגויות ---- */
-function speakSegs(segs){segs.forEach(t=>{const he=/[\u0590-\u05FF]/.test(t);const u=new SpeechSynthesisUtterance(String(t).replace(/[📖💡]/g,''));u.lang=he?'he-IL':TTS_LANG();u.rate=.85;const vv=he?heVoice:vox();if(vv)u.voice=vv;speechSynthesis.speak(u)})}
+function speakSegs(segs){segs.flatMap(t=>arV(t)?arParts(t):[t]).forEach(t=>{const he=/[\u0590-\u05FF]/.test(t);const u=new SpeechSynthesisUtterance(String(t).replace(/[📖💡]/gu,''));if(arV(t))setV(u,t);else{u.lang=he?'he-IL':TTS_LANG();const vv=he?heVoice:vox();if(vv)u.voice=vv}u.rate=.85;speechSynthesis.speak(u)})}
 const PRAISE=['בול! 🎯','אלופה! 🏆','יש! צדקת 💪','מדויק! ⭐','כל הכבוד! 🌟','וואו, איזה יופי! ✨','בדיוק ככה! 🙌','תותחית! 🚀','מושלם! 💯','את בעננים! ☁️'];
 function praiseOf(sc){const k=(sc.idx*7+(sc.correct||0)*3)%PRAISE.length;return PRAISE[k]}
 function rightText(q,kind){return kind==='tf'?(q.t?'נכון':'לא נכון'):(q.a||[]).map(k=>q.o[k]).join(' / ')}
@@ -1936,6 +1943,21 @@ function viewMaze(){const sc=S.screen,i=islandById(sc.id),g=sc.g,A=sc.at.join();
 addEventListener('keydown',e=>{const sc=S.screen;if(!sc||sc.name!=='steps'||S.tab!=='map'||e.metaKey||e.ctrlKey||/input|textarea/i.test((e.target||{}).tagName||''))return;
   if(e.key==='Enter'){e.preventDefault();sc.fin?stNext():stKey('ok');return}
   const k=e.key==='Backspace'?'⌫':e.key===' '?'␣':e.key==='-'?MI:/^[0-9\/]$/.test(e.key)?e.key:null;if(k){e.preventDefault();stKey(k)}});
+
+/* ---- form (v103): ממלאים טופס. items:[{q:'הפרטים בעברית',fields:[{l:'תווית',he:'תרגום',v:'הערך'}],extra:['מסיחים']}] ---- */
+function foFresh(it){const vals=[...it.fields.map(f=>f.v),...(it.extra||[])];return {fill:{},sel:0,bad:{},msg:'',bank:shuffle([...new Set(vals)])}}
+const foDone=sc=>Object.keys(sc.fill).length===sc.items[sc.idx].fields.length;
+function foVal(k){const sc=S.screen;if(!sc||sc.name!=='form'||foDone(sc))return;const F=sc.items[sc.idx].fields,f=F[sc.sel],v=sc.bank[k];if(!f||v==null)return;
+  const put=sh=>{sc.fill[sc.sel]=sh?2:1;const n=F.findIndex((x,j)=>!(j in sc.fill));sc.sel=n};
+  if(v===f.v){if(!sc.bad[sc.sel])sc.correct++;put(!!sc.bad[sc.sel]);sc.msg='';sfx.ok()}
+  else{const t=sc.bad[sc.sel]=(sc.bad[sc.sel]||0)+1;sfx.bad();if(t===1)sc.missed.push(f.he);if(t>=2){sc.msg=`זו השורה "${f.he}", והתשובה כבר במקום. ממשיכים.`;put(true)}else sc.msg=`לא זה 🙂 רמז: השורה היא "${f.he}".`}
+  render()}
+function foNext(){const sc=S.screen;if(sc.idx<sc.items.length-1){sc.idx++;Object.assign(sc,foFresh(sc.items[sc.idx]));render();scrollTo({top:0})}else finishActivity('g'+sc.n,sc.title,sc.correct,sc.items.reduce((a,x)=>a+x.fields.length,0),sc.missed)}
+function viewForm(){const sc=S.screen,i=islandById(sc.id),it=sc.items[sc.idx],done=foDone(sc),used=new Set(Object.keys(sc.fill).map(k=>it.fields[k].v));const V=v=>`<bdi${AR_RE.test(v)?' lang="ar"':' dir="ltr"'}>${esc(v)}</bdi>`;
+  return gameHead(sc,i,sc.items.length,sc.idx)+`<div class="psbox">${esc(it.q)}</div>
+  <div class="fo" dir="rtl">${it.fields.map((f,k)=>`<button class="fol ${k in sc.fill?(sc.fill[k]===2?'sh':'ok'):k===sc.sel?'sel':''}" data-act="foSel" data-k="${k}"><span><b lang="ar">${esc(f.l)}</b>${k in sc.fill?`<small>${esc(f.he)}</small>`:''}</span><span class="v arx">${k in sc.fill?V(f.v):''}</span></button>`).join('')}</div>
+  ${sc.msg?`<div class="fb bad">${esc(sc.msg)}</div>`:''}
+  ${done?`<div class="fb ok">הטופס מלא! 🎉</div><div class="btns"><button class="btn brass" data-act="foNext">${sc.idx===sc.items.length-1?'לתוצאות':'לטופס הבא'}</button></div>`:`<div class="fobank" dir="rtl">${sc.bank.map((v,k)=>used.has(v)?'':`<button class="fov" data-act="foVal" data-k="${k}">${V(v)}</button>`).join('')}</div>`}</section>`}
 
 function viewOpen(){const sc=S.screen;const i=islandById(sc.id);const q=sc.items[sc.idx];const r=sc.res;
   const body=!r?`<textarea id="opTxt" class="optxt" dir="rtl" rows="5" placeholder="כתבי כאן את התשובה במילים שלך…">${esc(sc.txt||'')}</textarea>
@@ -2604,6 +2626,9 @@ document.addEventListener('click',e=>{
       if(g!==q.gi&&sc.tryAt!==sc.idx){sc.tryAt=sc.idx;sc.wrong1=g;sfx.bad();sc.missed.push(q.w);render();break}   // טעות ראשונה: נסי שוב
       const second=sc.tryAt===sc.idx;sc.pick=g;sc.answered=true;sc.wasOk=g===q.gi;
       if(sc.wasOk){if(!second)sc.correct++;sfx.ok()}else{sfx.bad()}render();break;}
+    case 'foSel':if(!(el.dataset.k in sc.fill)){sc.sel=+el.dataset.k;sc.msg='';sfx.tap();render()}break;
+    case 'foVal':foVal(+el.dataset.k);break;
+    case 'foNext':foNext();break;
     case 'stKey':stKey(el.dataset.k);break;
     case 'stOpt':stAnswer(+el.dataset.k);break;
     case 'stOrd':stOrd(+el.dataset.k);break;
@@ -3616,6 +3641,7 @@ function inProgress(sc){if(!sc||S.tab!=='map')return false;switch(sc.name){
   case 'spell':return sc.idx>0||sc.built.length>0;
   case 'write':return sc.idx>0||sc.ink.length>0;
   case 'recite':return sc.idx>0||!!sc.res;
+  case 'form':return sc.idx>0||Object.keys(sc.fill).length>0;
   case 'steps':return sc.idx>0||sc.k>0||!!sc.inp;
   case 'maze':return sc.tries>0;
   case 'open':return sc.idx>0||!!sc.res||!!sc.txt;

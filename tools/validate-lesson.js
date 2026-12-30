@@ -6,7 +6,7 @@
 
 'use strict';
 
-const KNOWN_KINDS = ['mc', 'fill', 'odd', 'pic', 'tf', 'sort', 'pairs', 'order', 'open', 'recite', 'play', 'steps', 'maze'];
+const KNOWN_KINDS = ['mc', 'fill', 'odd', 'pic', 'tf', 'sort', 'pairs', 'order', 'open', 'recite', 'play', 'steps', 'maze', 'form'];
 const TOP_KEYS = new Set([
   'id', 'name', 'en', 'subject', 'topic', 'lang', 'simple', 'howto', 'howtoTitle', 'text', 'terms',
   'games', 'words', 'source', 'order', 'exam', 'write', 'track', 'date', 'created',
@@ -113,6 +113,14 @@ function validateLesson(L) {
         if (!it || !isStr(it.s)) err(`${p}.s (המשפט) חסר`);
         if (typeof (it && it.t) !== 'boolean') err(`${p}.t: true או false`);
         if (it && it.t === false && !isStr(it.fix)) warn(`${p}: משפט לא נכון בלי fix (התיקון)`);
+      });
+    } else if (g.kind === 'form') {
+      items.forEach((it, j) => {
+        const p = `${at}.items[${j}]`;
+        if (!it || !isStr(it.q)) err(`${p}.q חסר`);
+        if (!isArr(it && it.fields) || !it.fields.length) return err(`${p}.fields חסר`);
+        it.fields.forEach((f, k) => { if (!isStr(f.l) || !isStr(f.he) || !isStr(f.v)) err(`${p}.fields[${k}]: צריך l, he, v`); });
+        if (new Set(it.fields.map(f => f.v)).size !== it.fields.length) err(`${p}: ערך שחוזר בשתי שורות`);
       });
     } else if (g.kind === 'steps') {
       items.forEach((it, j) => {
